@@ -482,7 +482,7 @@
             Step 2 of 4
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-white font-display">Pick Your Channel Name</h2>
-          <p class="text-sm text-studio-muted">නමක් තෝරපු ගමන් <strong class="text-cyan-300">Puter.js AI</strong> එකෙන් <strong>Logo</strong> එකයි <strong>Banner</strong> එකයි auto generate වෙලා Local DB එකේ save වෙනවා!</p>
+          <p class="text-sm text-studio-muted">නමක් තෝරපු ගමන් <strong>Logo &amp; Banner Master Prompts</strong> දෙනවා — generate කරලා upload කළාම <strong>Next →</strong> යන්න පුළුවන්!</p>
         </div>
         <button id="btn-regen-channel-names" type="button"
           class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition shrink-0">
@@ -529,118 +529,143 @@
       <div class="glass-card rounded-2xl p-5 sm:p-7 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div class="space-y-1 min-w-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">
-              Step 3 of 4 • Puter.js AI Brand Studio
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/25">
+              Step 3 of 4 • Master Prompts &amp; Upload
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-white break-words font-display" id="brand-channel-name">Channel Name</h2>
             <p class="text-xs text-studio-muted" id="brand-channel-meta"></p>
           </div>
           <button id="btn-auto-gen-both" type="button"
-            class="purple-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shrink-0">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>Auto-Generate Both</span>
+            class="purple-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer shrink-0">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>Refresh Master Prompts</span>
           </button>
         </div>
 
-        <!-- Live Puter.js Auto Generation Status -->
-        <div id="brand-auto-status" class="hidden rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 flex items-center gap-3">
-          <div class="w-5 h-5 rounded-full border-2 border-cyan-400/30 border-t-cyan-300 spin-slow shrink-0"></div>
-          <p class="text-xs sm:text-sm font-medium text-cyan-100" id="brand-auto-status-text">Generating Logo &amp; Banner with Puter.js AI...</p>
+        <p class="text-xs sm:text-sm text-zinc-300 bg-white/5 border border-white/10 rounded-xl px-4 py-3 leading-relaxed">
+          පහත <strong class="text-purple-300">Logo Master Prompt</strong> එකයි <strong class="text-cyan-300">Banner Master Prompt</strong> එකයි Copy කරලා ඔයාගේ AI Image tool එකේ (Gemini, Ideogram, Midjourney, Flux) generate කරලා, හදාගත්ත images දෙක මෙතනට <strong class="text-emerald-300">Upload</strong> කරන්න. Upload කළාම <strong>Next →</strong> button එක active වෙනවා!
+        </p>
+
+        <div id="brand-auto-status" class="hidden rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-3 flex items-center gap-3">
+          <div class="w-5 h-5 rounded-full border-2 border-purple-400/30 border-t-purple-300 spin-slow shrink-0"></div>
+          <p class="text-xs sm:text-sm font-medium text-purple-100" id="brand-auto-status-text">Writing master prompts...</p>
         </div>
 
-        <!-- Side-by-side Real AI Logo & Real AI Banner -->
+        <!-- Side-by-side Master Prompts & Uploads -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- LOGO (1:1) -->
-          <div class="lg:col-span-4 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
+          <div class="lg:col-span-5 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-white flex items-center gap-1.5">
                 <i data-lucide="circle-user" class="w-4 h-4 text-purple-400"></i>
-                Channel Logo (1:1)
+                1. Channel Logo (1:1)
               </span>
-              <span id="logo-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Pending</span>
+              <span id="logo-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Not uploaded</span>
             </div>
 
-            <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 flex items-center justify-center">
-              <img id="brand-logo-img" alt="AI Generated Channel Logo" class="w-full h-full object-cover hidden" />
-              <div id="brand-logo-empty" class="text-center p-4 space-y-2">
-                <i data-lucide="image-plus" class="w-8 h-8 text-zinc-600 mx-auto"></i>
-                <p class="text-[11px] text-zinc-500">AI Logo will appear here automatically</p>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="logo-prompt-input" class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Logo Master Prompt</label>
+                <button id="btn-copy-logo-master" type="button" class="text-[10px] font-semibold text-purple-200 hover:text-white inline-flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                </button>
               </div>
-              <div id="logo-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-2 p-3 text-center">
-                <div class="w-8 h-8 rounded-full border-2 border-purple-500/30 border-t-purple-400 spin-slow"></div>
-                <p class="text-[11px] font-semibold text-purple-200">Creating AI Logo...</p>
-              </div>
+              <textarea id="logo-prompt-input" rows="5" placeholder="Logo master prompt..."
+                class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 leading-relaxed focus:outline-none focus:border-purple-500 resize-y"></textarea>
             </div>
 
-            <textarea id="logo-prompt-input" rows="2" placeholder="Logo text (Channel Name)..."
-              class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 focus:outline-none focus:border-purple-500 resize-none"></textarea>
+            <div class="relative aspect-square max-w-[210px] mx-auto w-full rounded-2xl overflow-hidden bg-zinc-950 border border-dashed border-white/15 flex items-center justify-center">
+              <img id="brand-logo-img" alt="Uploaded Channel Logo" class="w-full h-full object-cover hidden" />
+              <div id="brand-logo-empty" class="text-center p-4 space-y-1.5">
+                <i data-lucide="upload-cloud" class="w-7 h-7 text-zinc-600 mx-auto"></i>
+                <p class="text-[11px] text-zinc-500">Upload your generated Logo here</p>
+              </div>
+              <div id="logo-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center"></div>
+            </div>
 
+            <input id="custom-logo-file-input" type="file" accept="image/*" class="hidden" />
             <div class="flex gap-2">
-              <button id="btn-regen-logo-ai" type="button"
-                class="flex-1 purple-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+              <button id="btn-upload-custom-logo" type="button"
+                class="flex-1 fixed-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Upload Logo
+              </button>
+              <button id="btn-regen-logo-ai" type="button" title="Regenerate Logo Prompt"
+                class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-200 bg-studio-elevated hover:bg-zinc-800 border border-studio-border cursor-pointer">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                Change Neon Color
               </button>
               <button id="btn-dl-logo-ai" type="button" title="Download Logo PNG"
-                class="cyan-btn inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-200 bg-studio-elevated hover:bg-zinc-800 border border-studio-border cursor-pointer">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-            <input id="custom-logo-file-input" type="file" accept="image/*" class="hidden" />
-            <button id="btn-upload-custom-logo" type="button"
-              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
-              Upload Custom Logo
-            </button>
           </div>
 
           <!-- BANNER (16:9) -->
-          <div class="lg:col-span-8 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
+          <div class="lg:col-span-7 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="text-xs font-bold text-white flex items-center gap-1.5">
                 <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
-                YouTube Channel Banner (16:9)
+                2. YouTube Banner (16:9)
               </span>
               <div class="flex items-center gap-3">
                 <label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
                   <input id="toggle-banner-safe" type="checkbox" class="rounded bg-studio-elevated border-zinc-600 text-cyan-400" />
                   <span>Safe Zone</span>
                 </label>
-                <span id="banner-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Pending</span>
+                <span id="banner-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Not uploaded</span>
               </div>
             </div>
 
-            <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 flex items-center justify-center">
-              <img id="brand-banner-img" alt="AI Generated Channel Banner" class="w-full h-full object-cover hidden" />
-              <div id="brand-banner-empty" class="text-center p-6 space-y-2">
-                <i data-lucide="image-plus" class="w-10 h-10 text-zinc-600 mx-auto"></i>
-                <p class="text-xs text-zinc-500">AI Banner (16:9) will appear here automatically</p>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="banner-prompt-input" class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Banner Master Prompt</label>
+                <button id="btn-copy-banner-master" type="button" class="text-[10px] font-semibold text-cyan-200 hover:text-white inline-flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                </button>
+              </div>
+              <textarea id="banner-prompt-input" rows="5" placeholder="Banner master prompt..."
+                class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 leading-relaxed focus:outline-none focus:border-cyan-500 resize-y"></textarea>
+            </div>
+
+            <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-950 border border-dashed border-white/15 flex items-center justify-center">
+              <img id="brand-banner-img" alt="Uploaded Channel Banner" class="w-full h-full object-cover hidden" />
+              <div id="brand-banner-empty" class="text-center p-6 space-y-1.5">
+                <i data-lucide="upload-cloud" class="w-9 h-9 text-zinc-600 mx-auto"></i>
+                <p class="text-xs text-zinc-500">Upload your generated Banner (16:9) here</p>
               </div>
               <div id="banner-safe-overlay" class="yt-safe-zone hidden">
                 <div class="yt-safe-box"></div>
               </div>
-              <div id="banner-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-2 p-3 text-center">
-                <div class="w-8 h-8 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 spin-slow"></div>
-                <p class="text-xs font-semibold text-cyan-200">Creating AI 16:9 Banner...</p>
-              </div>
+              <div id="banner-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center"></div>
             </div>
 
-            <textarea id="banner-prompt-input" rows="2" placeholder="Banner text (Channel Name)..."
-              class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 focus:outline-none focus:border-cyan-500 resize-none"></textarea>
-
+            <input id="custom-banner-file-input" type="file" accept="image/*" class="hidden" />
             <div class="flex flex-wrap gap-2">
-              <button id="btn-regen-banner-ai" type="button"
-                class="flex-1 purple-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                Change Gradient Color
+              <button id="btn-upload-custom-banner" type="button"
+                class="flex-1 fixed-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Upload Banner (16:9)
               </button>
-              <button id="btn-dl-banner-ai" type="button"
-                class="cyan-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+              <button id="btn-regen-banner-ai" type="button" title="Regenerate Banner Prompt"
+                class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-200 bg-studio-elevated hover:bg-zinc-800 border border-studio-border cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-dl-banner-ai" type="button" title="Download Banner PNG"
+                class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-200 bg-studio-elevated hover:bg-zinc-800 border border-studio-border cursor-pointer">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                Download Banner PNG
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Upload Progress Gate -> Next -->
+        <div id="brand-upload-progress" class="rounded-xl bg-studio-bg border border-studio-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3">
+            <span id="check-logo-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 font-semibold">1. Logo</span>
+            <span id="check-banner-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 font-semibold">2. Banner</span>
+          </div>
+          <span id="brand-gate-hint" class="text-zinc-400">Upload Logo &amp; Banner to unlock Next →</span>
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-studio-border">
@@ -651,20 +676,19 @@
           </button>
           <div class="flex flex-wrap gap-2">
             <button id="btn-go-dash-now" type="button"
-              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition cursor-pointer">
-              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
-              Open Dashboard →
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-zinc-300 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition cursor-pointer">
+              Skip to Dashboard
             </button>
-            <button id="btn-generate-secret-formula" type="button"
-              class="gradient-btn inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white cursor-pointer">
+            <button id="btn-generate-secret-formula" type="button" disabled
+              class="gradient-btn opacity-45 cursor-not-allowed inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition">
               <i data-lucide="key-round" class="w-4 h-4"></i>
-              <span>Generate Secret Formula →</span>
+              <span>Next: Secret Formula →</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Secret Formula Card -->
+      
       <div id="secret-formula-card" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-5 fade-in border border-amber-500/30">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
@@ -1522,11 +1546,18 @@
       }
 
       function buildDefaultLogoPrompt(ch) {
-        return `Professional modern YouTube channel logo avatar icon for "${ch.name}", niche: ${ch.channelDesc || 'content creator'}, tone: ${ch.tone || 'bold'}, bold centered vector emblem symbol, vibrant studio lighting, dark obsidian background, crisp high contrast, square 1:1 composition, no messy small text, iconic brand mark`;
+        return `Design a bold, ultra-clean YouTube channel profile logo (1:1 square, centered for circular crop) for "${ch.name}".
+Niche: ${ch.channelDesc || 'content creator'}
+Style & Mood: ${ch.tone || 'Engaging & Viral'}, modern high-contrast creator branding.
+Composition: Pure deep obsidian black background (#050508), glowing neon gradient emblem or iconic mascot representing the niche, razor-sharp crisp edges, vibrant studio rim lighting, subtle outer glow ring, instantly recognizable even at tiny mobile size. Zero clutter, zero watermarks, ultra-HD 8K vector finish.`;
       }
 
       function buildDefaultBannerPrompt(ch) {
-        return `Wide cinematic YouTube channel banner art background for "${ch.name}", niche: ${ch.channelDesc || 'content creator'}, tone: ${ch.tone || 'modern'}, ultra widescreen 16:9 composition, clean centered focal space, glowing atmospheric studio lights, rich dark gradient aesthetic, 4k digital art, sleek creator vibe, no watermark`;
+        return `Design a widescreen YouTube channel banner art (16:9, 2560x1440 resolution) for "${ch.name}" (${ch.handle || ''}).
+Niche: ${ch.channelDesc || 'content creator'}
+Tagline: "${ch.tagline || 'New Videos Every Week • Subscribe!'}"
+Style & Mood: ${ch.tone || 'Engaging & Viral'}, dark cinematic studio aesthetic with rich neon gradient lighting matching the channel logo.
+CRITICAL LAYOUT: Keep ALL main typography ("${ch.name.toUpperCase()}") and focal graphics strictly inside the centered safe zone (1546x423 px) so nothing gets cropped on mobile or desktop. Clean negative space around edges, subtle tech grid/glow particles, ultra crisp 4K finish, zero watermarks.`;
       }
 
       const NEON_LOGO_THEMES = [
@@ -1836,9 +1867,46 @@
       // Automatically runs both Logo & Banner generation via Puter.js AI!
       async function autoGenerateBrandAssetsWithPuter() {
         if (!activeChannel) return;
-        await generateChannelLogoAI(activeChannel.name, false);
-        await generateChannelBannerAI(activeChannel.name, false);
-        showToast('Neon Logo & Gradient Banner saved to Local DB!', 'success');
+        // Immediately fill strong master prompts so user never waits on an empty box
+        activeChannel.logoPrompt = buildDefaultLogoPrompt(activeChannel);
+        activeChannel.bannerPrompt = buildDefaultBannerPrompt(activeChannel);
+        document.getElementById('logo-prompt-input').value = activeChannel.logoPrompt;
+        document.getElementById('banner-prompt-input').value = activeChannel.bannerPrompt;
+        await saveActiveChannel();
+        renderBrandStudioImages();
+
+        // Try enhancing both master prompts with AI in the background
+        const statusBar = document.getElementById('brand-auto-status');
+        const statusText = document.getElementById('brand-auto-status-text');
+        statusBar.classList.remove('hidden');
+        statusText.textContent = 'Crafting tailored AI Master Prompts for your Logo & Banner...';
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'You are an expert AI image prompt engineer. Return ONLY valid JSON with keys "logoPrompt" and "bannerPrompt".' },
+            { role: 'user', content: `Write ultra-detailed master image generation prompts (in English, ready to paste into Gemini/Ideogram/Midjourney/Flux) for:
+Channel Name: ${activeChannel.name}
+Handle: ${activeChannel.handle}
+Niche: ${activeChannel.channelDesc}
+Tone: ${activeChannel.tone}
+Format: ${activeChannel.videoFormat}
+Return ONLY JSON: {"logoPrompt":"...1:1 centered circular avatar prompt...","bannerPrompt":"...16:9 YouTube banner prompt keeping text inside safe zone..."}` },
+          ]);
+          const parsed = extractJSON(raw);
+          if (parsed?.logoPrompt) {
+            activeChannel.logoPrompt = String(parsed.logoPrompt).trim();
+            document.getElementById('logo-prompt-input').value = activeChannel.logoPrompt;
+          }
+          if (parsed?.bannerPrompt) {
+            activeChannel.bannerPrompt = String(parsed.bannerPrompt).trim();
+            document.getElementById('banner-prompt-input').value = activeChannel.bannerPrompt;
+          }
+          await saveActiveChannel();
+          showToast('Master prompts ready! Generate & upload both images.', 'success');
+        } catch (_) {
+          showToast('Ready-to-copy master prompts loaded!', 'info');
+        } finally {
+          statusBar.classList.add('hidden');
+        }
       }
 
       // ================================================================
@@ -2055,7 +2123,7 @@
             </div>
             <div class="text-[11px] font-semibold text-purple-300 group-hover:text-purple-200 flex items-center gap-1">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Select &amp; Auto-Create Logo + Banner</span>
+              <span>Select &amp; Get Master Prompts →</span>
             </div>
           </button>`).join('');
 
@@ -2147,36 +2215,66 @@
       // ---- Step 3: Brand Studio Rendering ----
       function renderBrandStudioImages() {
         if (!activeChannel) return;
+        const hasLogo = Boolean(activeChannel.logoDataUrl);
+        const hasBanner = Boolean(activeChannel.bannerDataUrl);
+
         const lImg = document.getElementById('brand-logo-img');
         const lEmpty = document.getElementById('brand-logo-empty');
         const lBadge = document.getElementById('logo-db-badge');
-        if (activeChannel.logoDataUrl) {
+        if (hasLogo) {
           lImg.src = activeChannel.logoDataUrl;
           lImg.classList.remove('hidden');
           lEmpty.classList.add('hidden');
-          lBadge.textContent = 'Saved in DB ✓';
+          lBadge.textContent = 'Uploaded ✓';
           lBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
         } else {
           lImg.classList.add('hidden');
           lEmpty.classList.remove('hidden');
-          lBadge.textContent = 'Not generated';
+          lBadge.textContent = 'Not uploaded';
           lBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
         }
 
         const bImg = document.getElementById('brand-banner-img');
         const bEmpty = document.getElementById('brand-banner-empty');
         const bBadge = document.getElementById('banner-db-badge');
-        if (activeChannel.bannerDataUrl) {
+        if (hasBanner) {
           bImg.src = activeChannel.bannerDataUrl;
           bImg.classList.remove('hidden');
           bEmpty.classList.add('hidden');
-          bBadge.textContent = 'Saved in DB ✓';
+          bBadge.textContent = 'Uploaded ✓';
           bBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
         } else {
           bImg.classList.add('hidden');
           bEmpty.classList.remove('hidden');
-          bBadge.textContent = 'Not generated';
+          bBadge.textContent = 'Not uploaded';
           bBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
+        }
+
+        // Upload Progress Gate -> Unlock Next button when Logo & Banner are uploaded
+        const lp = document.getElementById('check-logo-pill');
+        const bp = document.getElementById('check-banner-pill');
+        const hint = document.getElementById('brand-gate-hint');
+        const nextBtn = document.getElementById('btn-generate-secret-formula');
+        if (lp) {
+          lp.textContent = hasLogo ? '1. Logo ✓' : '1. Logo';
+          lp.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold ${hasLogo ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-800 text-zinc-400'}`;
+        }
+        if (bp) {
+          bp.textContent = hasBanner ? '2. Banner ✓' : '2. Banner';
+          bp.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold ${hasBanner ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-800 text-zinc-400'}`;
+        }
+        const bothDone = hasLogo && hasBanner;
+        if (nextBtn) {
+          nextBtn.disabled = !bothDone;
+          nextBtn.classList.toggle('opacity-45', !bothDone);
+          nextBtn.classList.toggle('cursor-not-allowed', !bothDone);
+          nextBtn.classList.toggle('cursor-pointer', bothDone);
+        }
+        if (hint) {
+          hint.textContent = bothDone
+            ? 'Both uploaded & saved to Local DB! Click Next →'
+            : (!hasLogo && !hasBanner ? 'Upload Logo & Banner to unlock Next →' : (!hasLogo ? 'Upload Logo to unlock Next →' : 'Upload Banner to unlock Next →'));
+          hint.className = bothDone ? 'text-emerald-300 font-semibold' : 'text-zinc-400';
         }
       }
 
@@ -2756,8 +2854,45 @@
 
         // Step 3: Puter.js AI Logo & Banner
         document.getElementById('btn-auto-gen-both').addEventListener('click', autoGenerateBrandAssetsWithPuter);
-        document.getElementById('btn-regen-logo-ai').addEventListener('click', () => generateChannelLogoAI(null, true));
-        document.getElementById('btn-regen-banner-ai').addEventListener('click', () => generateChannelBannerAI(null, true));
+        document.getElementById('btn-copy-logo-master').addEventListener('click', () => copyText(document.getElementById('logo-prompt-input').value, 'Logo Master Prompt copied!'));
+        document.getElementById('btn-copy-banner-master').addEventListener('click', () => copyText(document.getElementById('banner-prompt-input').value, 'Banner Master Prompt copied!'));
+        document.getElementById('logo-prompt-input').addEventListener('input', (e) => { if (activeChannel) { activeChannel.logoPrompt = e.target.value; clearTimeout(window.__lpSave); window.__lpSave = setTimeout(saveActiveChannel, 500); } });
+        document.getElementById('banner-prompt-input').addEventListener('input', (e) => { if (activeChannel) { activeChannel.bannerPrompt = e.target.value; clearTimeout(window.__bpSave); window.__bpSave = setTimeout(saveActiveChannel, 500); } });
+        document.getElementById('btn-upload-custom-banner').addEventListener('click', () => {
+          document.getElementById('custom-banner-file-input').click();
+        });
+        document.getElementById('custom-banner-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !file.type.startsWith('image/')) { showToast('Select a valid image file.', 'error'); return; }
+          if (!activeChannel) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = async () => {
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1280; canvas.height = 720;
+                const ctx = canvas.getContext('2d');
+                const scale = Math.max(1280 / img.naturalWidth, 720 / img.naturalHeight);
+                const sw = img.naturalWidth * scale, sh = img.naturalHeight * scale;
+                ctx.drawImage(img, (1280 - sw) / 2, (720 - sh) / 2, sw, sh);
+                activeChannel.bannerDataUrl = canvas.toDataURL('image/png');
+              } catch (_) {
+                activeChannel.bannerDataUrl = reader.result;
+              }
+              await saveActiveChannel();
+              renderBrandStudioImages();
+              renderDashboard();
+              renderStartPage();
+              showToast('Banner uploaded & saved to Local DB!', 'success');
+              e.target.value = '';
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('btn-regen-logo-ai').addEventListener('click', async () => { if (!activeChannel) return; activeChannel.logoPrompt = buildDefaultLogoPrompt(activeChannel); document.getElementById('logo-prompt-input').value = activeChannel.logoPrompt; await saveActiveChannel(); showToast('Logo master prompt refreshed!', 'info'); });
+        document.getElementById('btn-regen-banner-ai').addEventListener('click', async () => { if (!activeChannel) return; activeChannel.bannerPrompt = buildDefaultBannerPrompt(activeChannel); document.getElementById('banner-prompt-input').value = activeChannel.bannerPrompt; await saveActiveChannel(); showToast('Banner master prompt refreshed!', 'info'); });
         document.getElementById('btn-upload-custom-logo').addEventListener('click', () => {
           document.getElementById('custom-logo-file-input').click();
         });
