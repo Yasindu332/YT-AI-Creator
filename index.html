@@ -1,0 +1,2922 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT AI Channel Studio — Puter.js AI + Local DB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'system-ui', 'sans-serif'],
+            display: ['Syne', 'Inter', 'Noto Sans Sinhala', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#060609',
+              card: '#0e0e14',
+              elevated: '#16161f',
+              border: 'rgba(255,255,255,0.09)',
+              muted: '#9ca3af',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #060609;
+      color: #f4f4f5;
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient animated aurora backdrop */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.2;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, #ef4444 0%, #f97316 60%, transparent 100%);
+      top: -160px; left: -120px;
+    }
+    .aurora-2 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, #8b5cf6 0%, #ec4899 60%, transparent 100%);
+      bottom: -140px; right: -100px;
+      animation-delay: -6s;
+    }
+    .aurora-3 {
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, #06b6d4 0%, #3b82f6 65%, transparent 100%);
+      top: 42%; left: 56%;
+      opacity: 0.12;
+      animation-delay: -11s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(36px, -28px) scale(1.06); }
+      100% { transform: translate(-24px, 32px) scale(0.96); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    .glass-card {
+      background: rgba(14, 14, 20, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .glass-card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(249, 115, 22, 0.45);
+      box-shadow: 0 24px 60px -20px rgba(239, 68, 68, 0.25);
+    }
+
+    .gradient-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #f97316 55%, #fb923c 100%);
+      transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.22s ease;
+      box-shadow: 0 6px 22px -6px rgba(239, 68, 68, 0.55);
+    }
+    .gradient-btn:hover:not(:disabled) {
+      box-shadow: 0 12px 30px -6px rgba(249, 115, 22, 0.6);
+      transform: translateY(-1.5px);
+    }
+    .gradient-btn:active:not(:disabled) { transform: translateY(0); }
+
+    .purple-btn {
+      background: linear-gradient(135deg, #8b5cf6 0%, #c026d3 50%, #ec4899 100%);
+      transition: transform 0.16s ease, box-shadow 0.22s ease;
+      box-shadow: 0 6px 22px -6px rgba(139, 92, 246, 0.5);
+    }
+    .purple-btn:hover:not(:disabled) {
+      box-shadow: 0 12px 30px -6px rgba(236, 72, 153, 0.5);
+      transform: translateY(-1.5px);
+    }
+
+    .fixed-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      transition: transform 0.16s ease, box-shadow 0.22s ease;
+      box-shadow: 0 6px 22px -6px rgba(16, 185, 129, 0.45);
+    }
+    .fixed-btn:hover:not(:disabled) {
+      box-shadow: 0 12px 30px -6px rgba(16, 185, 129, 0.55);
+      transform: translateY(-1.5px);
+    }
+
+    .cyan-btn {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      transition: transform 0.16s ease, box-shadow 0.22s ease;
+      box-shadow: 0 6px 22px -6px rgba(6, 182, 212, 0.45);
+    }
+    .cyan-btn:hover:not(:disabled) {
+      box-shadow: 0 12px 30px -6px rgba(59, 130, 246, 0.55);
+      transform: translateY(-1.5px);
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #fed7aa 45%, #fb7185 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .fade-in { animation: fadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .spin-slow { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pulse-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #060609; }
+    ::-webkit-scrollbar-thumb { background: #2e2e3e; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484860; }
+    .drop-active {
+      border-color: #ef4444 !important;
+      background-color: rgba(239, 68, 68, 0.08) !important;
+    }
+
+    .yt-safe-zone {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .yt-safe-box {
+      width: 60.4%;
+      height: 29.4%;
+      border: 2px dashed rgba(34, 211, 238, 0.85);
+      background: rgba(6, 182, 212, 0.08);
+      position: relative;
+    }
+    .yt-safe-box::after {
+      content: 'YouTube Safe Zone (Desktop & Mobile)';
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(0,0,0,0.8);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-500/30 selection:text-white">
+
+  <!-- Ambient Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb aurora-1"></div>
+    <div class="aurora-orb aurora-2"></div>
+    <div class="aurora-orb aurora-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-studio-border bg-studio-bg/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="btn-go-home" type="button" class="flex items-center gap-3 min-w-0 group cursor-pointer text-left">
+        <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+          <i data-lucide="play" class="w-4 h-4 text-white fill-white ml-0.5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate font-display">YT AI Channel Studio</h1>
+            <span class="hidden md:inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="db-status-pill">
+              <i data-lucide="database" class="w-2.5 h-2.5"></i>
+              Local DB
+            </span>
+          </div>
+          <p class="text-[11px] text-studio-muted truncate flex items-center gap-1.5" id="header-model-badge">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot inline-block"></span>
+            <span>No Sign-In AI • Local DB</span>
+          </p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-nav-start" type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-studio-elevated/80 hover:bg-zinc-800 border border-studio-border transition">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Start</span>
+        </button>
+        <button id="btn-nav-dashboard" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-orange-200 hover:text-white bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 transition">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Dashboard</span>
+        </button>
+        <button id="btn-new-channel-header" type="button" title="Create New Channel"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-studio-elevated/80 hover:bg-zinc-800 border border-studio-border transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>New Channel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Stepper Navigation (hidden on Start Page) -->
+    <nav id="stepper-nav" aria-label="Channel builder steps" class="hidden glass-card rounded-2xl p-2 sm:p-2.5">
+      <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="stepper-list"></ol>
+    </nav>
+
+    <!-- Global Error Banner -->
+    <div id="error-banner" class="hidden rounded-xl border border-red-500/40 bg-red-500/10 backdrop-blur-md p-4 flex items-start gap-3 fade-in">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-red-200" id="error-title">Request failed</p>
+        <p class="text-xs text-red-200/80 mt-0.5 break-words" id="error-message"></p>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <button id="btn-error-retry" type="button"
+            class="hidden px-3 py-1 rounded-md text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/35 transition">
+            Retry Now
+          </button>
+          <button id="btn-error-dismiss" type="button"
+            class="px-3 py-1 rounded-md text-xs font-medium text-red-200/80 hover:text-white transition">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 0: START PAGE (NO Dummy Channels — Real Local DB Channels Only!) -->
+    <!-- ============================================================ -->
+    <section id="step-0" class="step-panel space-y-8 fade-in">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl glass-card p-7 sm:p-12 border border-white/10">
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-gradient-to-br from-red-500/25 via-orange-500/15 to-transparent blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 max-w-3xl space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-white/5 border border-white/10 text-cyan-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            No Sign-In AI • Local DB • Saved in Local DB (IndexedDB)
+          </div>
+
+          <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] font-display">
+            Create Real <span class="text-gradient">YouTube Channels</span><br class="hidden sm:block" /> Powered by Puter.js AI.
+          </h2>
+
+          <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
+            Pick your niche and name — <strong class="text-white">Puter.js AI automatically generates your real Logo &amp; 16:9 Banner</strong>, builds your Secret Growth Formula, writes long video prompts, and saves <strong class="text-emerald-300">everything locally in your browser's database (IndexedDB)</strong>. Zero fake demo data.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="btn-start-create" type="button"
+              class="gradient-btn inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-white cursor-pointer">
+              <i data-lucide="rocket" class="w-4 h-4"></i>
+              <span>Create New Channel</span>
+            </button>
+            <button id="btn-start-open-dash" type="button"
+              class="hidden inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold text-zinc-100 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Open Active Dashboard</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Saved Channels from Local DB -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              Saved in Local Database (IndexedDB)
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white font-display">Your Channels</h3>
+          </div>
+          <span class="text-xs text-studio-muted" id="start-channels-count">0 channels saved</span>
+        </div>
+
+        <!-- Empty state when no real channels exist -->
+        <div id="start-empty-state" class="glass-card rounded-2xl p-8 sm:p-12 text-center space-y-4 border border-dashed border-white/15">
+          <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-orange-400">
+            <i data-lucide="tv" class="w-7 h-7"></i>
+          </div>
+          <div class="space-y-1 max-w-md mx-auto">
+            <h4 class="text-base sm:text-lg font-bold text-white">No Channels Saved Yet</h4>
+            <p class="text-xs sm:text-sm text-studio-muted">මෙතන බොරු channel නැහැ. ඔයාගේ පළවෙනි YouTube Channel එක හදන්න — Puter.js AI එකෙන් Logo එකයි Banner එකයි auto හදලා Local DB එකේ save කරනවා.</p>
+          </div>
+          <button id="btn-empty-create" type="button"
+            class="gradient-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Create Your First Channel</span>
+          </button>
+        </div>
+
+        <!-- Populated real channels grid -->
+        <div id="start-real-channels-grid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- STEP 1: Language & Channel Setup -->
+    <!-- ============================================================ -->
+    <section id="step-1" class="step-panel hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6 fade-in">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/20">
+          Step 1 of 4
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white font-display">Channel Setup &amp; Language</h2>
+        <p class="text-sm text-studio-muted">මුලින්ම Language එක තෝරලා, හදන්න යන YouTube Channel එකේ විස්තර කියන්න.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-semibold text-zinc-100 flex items-center gap-2">
+          <i data-lucide="languages" class="w-4 h-4 text-red-400"></i>
+          1. Channel Language (භාෂාව තෝරන්න)
+        </label>
+        <div class="flex flex-wrap gap-2" id="language-options"></div>
+        <div id="custom-lang-wrap" class="hidden pt-1">
+          <input id="custom-language-input" type="text" placeholder="Enter language (e.g. Japanese, Korean, Arabic)..."
+            class="w-full sm:max-w-sm rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label for="channel-desc" class="block text-sm font-semibold text-zinc-100 flex items-center gap-2">
+          <i data-lucide="tv" class="w-4 h-4 text-orange-400"></i>
+          2. Channel Niche &amp; Concept (Channel එක ගැන විස්තර කරන්න)
+        </label>
+        <textarea id="channel-desc" rows="4"
+          placeholder="Example: Funny 2D Sinhala village cartoon stories with twist endings and relatable Sri Lankan characters..."
+          class="w-full rounded-xl bg-studio-bg border border-studio-border px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition resize-y leading-relaxed"></textarea>
+        <div class="flex flex-wrap gap-2 pt-0.5">
+          <span class="text-[11px] text-zinc-500 self-center">Quick ideas:</span>
+          <button type="button" data-sample="Funny 2D Sinhala village cartoon comedy stories with twist endings and relatable characters"
+            class="sample-chip px-2.5 py-1 rounded-full text-[11px] bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-300 transition">Cartoon Story</button>
+          <button type="button" data-sample="Beginner-friendly tech tips, smartphone tricks, and free AI tools explained simply"
+            class="sample-chip px-2.5 py-1 rounded-full text-[11px] bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-300 transition">Tech &amp; AI</button>
+          <button type="button" data-sample="Mind-bending riddles, detective mysteries, and IQ smart test puzzles for viewers to solve"
+            class="sample-chip px-2.5 py-1 rounded-full text-[11px] bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-300 transition">Riddles / IQ</button>
+          <button type="button" data-sample="Quick budget-friendly Sri Lankan cooking recipes and kitchen shortcuts"
+            class="sample-chip px-2.5 py-1 rounded-full text-[11px] bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-300 transition">Cooking</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-semibold text-zinc-100 flex items-center gap-2">
+          <i data-lucide="film" class="w-4 h-4 text-red-400"></i>
+          3. Main Video Format (Long ද? Short ද?)
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-format="long"
+            class="format-card text-left rounded-xl p-4 border-2 transition flex items-start gap-3.5 border-red-500 bg-red-500/10">
+            <div class="w-11 h-11 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+              <i data-lucide="monitor-play" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                Long Videos <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-medium">16:9</span>
+              </div>
+              <p class="text-xs text-studio-muted mt-1">Storytelling, tutorials, deep dives (4–15+ min)</p>
+            </div>
+          </button>
+
+          <button type="button" data-format="short"
+            class="format-card text-left rounded-xl p-4 border-2 transition flex items-start gap-3.5 border-studio-border bg-studio-bg hover:border-zinc-600">
+            <div class="w-11 h-11 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                YouTube Shorts <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-medium">9:16</span>
+              </div>
+              <p class="text-xs text-studio-muted mt-1">Fast viral hooks, vertical clips (under 60 sec)</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label for="tone-select" class="block text-sm font-semibold text-zinc-100 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+          4. Channel Vibe / Tone (Optional)
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="tone-select"
+            class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition">
+            <option value="Engaging & Viral">Engaging &amp; Viral</option>
+            <option value="Funny & Comedy">Funny &amp; Comedy</option>
+            <option value="Educational & Clear">Educational &amp; Clear</option>
+            <option value="Cinematic & Emotional Storytelling">Cinematic &amp; Emotional Storytelling</option>
+            <option value="Mystery & Suspense">Mystery &amp; Suspense</option>
+            <option value="Calm & Minimalist">Calm &amp; Minimalist</option>
+          </select>
+          <input id="extra-notes" type="text" placeholder="Extra style note (e.g. kids friendly, modern, village vibe)..."
+            class="w-full rounded-xl bg-studio-bg border border-studio-border px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-studio-border">
+        <button id="btn-back-to-start" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Start Page</span>
+        </button>
+        <button id="btn-generate-channel-names" type="button"
+          class="gradient-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white cursor-pointer">
+          <i data-lucide="wand-2" class="w-4 h-4"></i>
+          <span>Generate Channel Names →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- STEP 2: Choose Channel Name -->
+    <!-- ============================================================ -->
+    <section id="step-2" class="step-panel hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/20">
+            Step 2 of 4
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white font-display">Pick Your Channel Name</h2>
+          <p class="text-sm text-studio-muted">නමක් තෝරපු ගමන් <strong class="text-cyan-300">Puter.js AI</strong> එකෙන් <strong>Logo</strong> එකයි <strong>Banner</strong> එකයි auto generate වෙලා Local DB එකේ save වෙනවා!</p>
+        </div>
+        <button id="btn-regen-channel-names" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Regenerate Names</span>
+        </button>
+      </div>
+
+      <div id="channel-names-loading" class="hidden py-12 flex flex-col items-center justify-center text-center gap-3">
+        <div class="w-10 h-10 rounded-full border-2 border-red-500/30 border-t-red-500 spin-slow"></div>
+        <p class="text-sm font-medium text-zinc-200">Brainstorming unique YouTube channel names with Puter.js AI...</p>
+        <p class="text-xs text-studio-muted" id="channel-names-loading-sub"></p>
+      </div>
+
+      <div id="channel-names-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <div class="rounded-xl bg-studio-bg/80 border border-studio-border p-4 space-y-2.5">
+        <p class="text-xs font-semibold text-zinc-300">Or use your own channel name (auto-generates Logo &amp; Banner with Puter.js AI):</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="custom-channel-name-input" type="text" placeholder="Type your own YouTube channel name..."
+            class="flex-1 rounded-xl bg-studio-elevated border border-studio-border px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
+          <button id="btn-use-custom-channel-name" type="button"
+            class="purple-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white shrink-0 cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Use Name &amp; Auto-Create Brand
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-studio-border">
+        <button id="btn-back-to-1" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Back
+        </button>
+        <span class="text-xs text-studio-muted">Selecting a name starts Puter.js AI Logo &amp; Banner generation</span>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- STEP 3: PUTER.JS AI AUTO LOGO & BANNER + SECRET FORMULA -->
+    <!-- ============================================================ -->
+    <section id="step-3" class="step-panel hidden space-y-5 fade-in">
+      <div class="glass-card rounded-2xl p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">
+              Step 3 of 4 • Puter.js AI Brand Studio
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white break-words font-display" id="brand-channel-name">Channel Name</h2>
+            <p class="text-xs text-studio-muted" id="brand-channel-meta"></p>
+          </div>
+          <button id="btn-auto-gen-both" type="button"
+            class="purple-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Auto-Generate Both</span>
+          </button>
+        </div>
+
+        <!-- Live Puter.js Auto Generation Status -->
+        <div id="brand-auto-status" class="hidden rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 flex items-center gap-3">
+          <div class="w-5 h-5 rounded-full border-2 border-cyan-400/30 border-t-cyan-300 spin-slow shrink-0"></div>
+          <p class="text-xs sm:text-sm font-medium text-cyan-100" id="brand-auto-status-text">Generating Logo &amp; Banner with Puter.js AI...</p>
+        </div>
+
+        <!-- Side-by-side Real AI Logo & Real AI Banner -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- LOGO (1:1) -->
+          <div class="lg:col-span-4 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="circle-user" class="w-4 h-4 text-purple-400"></i>
+                Channel Logo (1:1)
+              </span>
+              <span id="logo-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Pending</span>
+            </div>
+
+            <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 flex items-center justify-center">
+              <img id="brand-logo-img" alt="AI Generated Channel Logo" class="w-full h-full object-cover hidden" />
+              <div id="brand-logo-empty" class="text-center p-4 space-y-2">
+                <i data-lucide="image-plus" class="w-8 h-8 text-zinc-600 mx-auto"></i>
+                <p class="text-[11px] text-zinc-500">AI Logo will appear here automatically</p>
+              </div>
+              <div id="logo-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-2 p-3 text-center">
+                <div class="w-8 h-8 rounded-full border-2 border-purple-500/30 border-t-purple-400 spin-slow"></div>
+                <p class="text-[11px] font-semibold text-purple-200">Creating AI Logo...</p>
+              </div>
+            </div>
+
+            <textarea id="logo-prompt-input" rows="2" placeholder="Logo text (Channel Name)..."
+              class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 focus:outline-none focus:border-purple-500 resize-none"></textarea>
+
+            <div class="flex gap-2">
+              <button id="btn-regen-logo-ai" type="button"
+                class="flex-1 purple-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Change Neon Color
+              </button>
+              <button id="btn-dl-logo-ai" type="button" title="Download Logo PNG"
+                class="cyan-btn inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <input id="custom-logo-file-input" type="file" accept="image/*" class="hidden" />
+            <button id="btn-upload-custom-logo" type="button"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Upload Custom Logo
+            </button>
+          </div>
+
+          <!-- BANNER (16:9) -->
+          <div class="lg:col-span-8 space-y-3 rounded-2xl bg-studio-bg/90 border border-studio-border p-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
+                YouTube Channel Banner (16:9)
+              </span>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                  <input id="toggle-banner-safe" type="checkbox" class="rounded bg-studio-elevated border-zinc-600 text-cyan-400" />
+                  <span>Safe Zone</span>
+                </label>
+                <span id="banner-db-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Pending</span>
+              </div>
+            </div>
+
+            <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 flex items-center justify-center">
+              <img id="brand-banner-img" alt="AI Generated Channel Banner" class="w-full h-full object-cover hidden" />
+              <div id="brand-banner-empty" class="text-center p-6 space-y-2">
+                <i data-lucide="image-plus" class="w-10 h-10 text-zinc-600 mx-auto"></i>
+                <p class="text-xs text-zinc-500">AI Banner (16:9) will appear here automatically</p>
+              </div>
+              <div id="banner-safe-overlay" class="yt-safe-zone hidden">
+                <div class="yt-safe-box"></div>
+              </div>
+              <div id="banner-gen-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-2 p-3 text-center">
+                <div class="w-8 h-8 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 spin-slow"></div>
+                <p class="text-xs font-semibold text-cyan-200">Creating AI 16:9 Banner...</p>
+              </div>
+            </div>
+
+            <textarea id="banner-prompt-input" rows="2" placeholder="Banner text (Channel Name)..."
+              class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3 py-2 text-[11px] text-zinc-100 focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-regen-banner-ai" type="button"
+                class="flex-1 purple-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Change Gradient Color
+              </button>
+              <button id="btn-dl-banner-ai" type="button"
+                class="cyan-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                Download Banner PNG
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-studio-border">
+          <button id="btn-back-to-2" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Change Channel Name
+          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-go-dash-now" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition cursor-pointer">
+              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+              Open Dashboard →
+            </button>
+            <button id="btn-generate-secret-formula" type="button"
+              class="gradient-btn inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white cursor-pointer">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              <span>Generate Secret Formula →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secret Formula Card -->
+      <div id="secret-formula-card" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-5 fade-in border border-amber-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
+              Channel Secret Formula
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white font-display">Your Channel's Growth Blueprint</h3>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button id="btn-regen-secret-formula" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Regenerate
+            </button>
+            <button id="btn-copy-secret-formula" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <div id="secret-loading" class="hidden py-10 flex flex-col items-center justify-center text-center gap-3">
+          <div class="w-9 h-9 rounded-full border-2 border-amber-500/30 border-t-amber-500 spin-slow"></div>
+          <p class="text-sm font-medium text-zinc-200">Building your Channel Secret Formula...</p>
+        </div>
+
+        <div id="secret-content" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-studio-bg border border-studio-border p-4">
+              <div class="text-[11px] font-medium text-studio-muted uppercase tracking-wider">Target Video Length</div>
+              <div class="text-base sm:text-lg font-extrabold text-white mt-1" id="secret-length">—</div>
+            </div>
+            <div class="rounded-xl bg-studio-bg border border-studio-border p-4">
+              <div class="text-[11px] font-medium text-studio-muted uppercase tracking-wider">Upload Schedule</div>
+              <div class="text-sm sm:text-base font-bold text-amber-300 mt-1" id="secret-schedule">—</div>
+            </div>
+            <div class="rounded-xl bg-studio-bg border border-studio-border p-4">
+              <div class="text-[11px] font-medium text-studio-muted uppercase tracking-wider">Thumbnail Formula</div>
+              <div class="text-xs sm:text-sm font-semibold text-zinc-100 mt-1 leading-snug" id="secret-thumbnail">—</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/25 p-4">
+            <div class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider mb-1">Core Secret Formula</div>
+            <p class="text-sm sm:text-base font-semibold text-white leading-relaxed" id="secret-summary"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-studio-bg border border-studio-border p-4 space-y-2">
+              <h4 class="text-xs font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-red-400"></i> Content Pillars
+              </h4>
+              <ul id="secret-pillars" class="space-y-1.5 text-xs sm:text-sm text-zinc-300 list-disc pl-5"></ul>
+            </div>
+            <div class="rounded-xl bg-studio-bg border border-studio-border p-4 space-y-2">
+              <h4 class="text-xs font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i> Viral Growth Rules
+              </h4>
+              <ul id="secret-rules" class="space-y-1.5 text-xs sm:text-sm text-zinc-300 list-disc pl-5"></ul>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2 border-t border-studio-border">
+            <button id="btn-open-dashboard" type="button"
+              class="gradient-btn inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm font-bold text-white cursor-pointer">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Open Channel Dashboard →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- STEP 4: CHANNEL DASHBOARD (Real Saved Channels + Real AI Logo/Banner!) -->
+    <!-- ============================================================ -->
+    <section id="step-4" class="step-panel hidden space-y-5 fade-in">
+
+      <!-- Real Channels Switcher from IndexedDB -->
+      <div class="glass-card rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-400"></i>
+            Your Saved Channels (Local DB)
+          </h3>
+          <button id="btn-dash-create-channel" type="button"
+            class="text-[11px] font-semibold text-orange-300 hover:text-orange-200 inline-flex items-center gap-1 cursor-pointer">
+            <i data-lucide="plus" class="w-3 h-3"></i> Create New Channel
+          </button>
+        </div>
+        <div id="dash-channel-switcher" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Empty Dashboard State if user somehow hits Dashboard with 0 channels -->
+      <div id="dash-empty-state" class="hidden glass-card rounded-2xl p-10 text-center space-y-4">
+        <i data-lucide="tv" class="w-10 h-10 text-zinc-500 mx-auto"></i>
+        <p class="text-sm text-zinc-300">No channel selected yet. Create a channel to see your real AI Logo, Banner &amp; Video Studio here.</p>
+        <button id="btn-dash-empty-create" type="button" class="gradient-btn px-6 py-2.5 rounded-xl text-sm font-bold text-white">Create Channel</button>
+      </div>
+
+      <!-- Active Channel Dashboard Content -->
+      <div id="dash-active-wrap" class="space-y-5">
+        <!-- YouTube Channel Header Mockup with REAL Puter.js AI Banner & Logo -->
+        <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+          <div class="relative h-36 sm:h-48 lg:h-56 w-full bg-zinc-950 overflow-hidden">
+            <img id="dash-banner-img" alt="Channel AI Banner" class="w-full h-full object-cover hidden" />
+            <div id="dash-banner-empty" class="w-full h-full flex flex-col items-center justify-center p-4 text-center gap-2 bg-gradient-to-br from-zinc-900 to-zinc-950">
+              <p class="text-xs sm:text-sm text-zinc-400">No AI Banner generated yet for this channel</p>
+              <button id="btn-dash-gen-banner-inline" type="button" class="purple-btn px-4 py-1.5 rounded-lg text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generate Banner
+              </button>
+            </div>
+            <button id="btn-dash-edit-brand" type="button"
+              class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-black/65 hover:bg-black/85 text-white border border-white/15 backdrop-blur-md transition cursor-pointer">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-300"></i>
+              Regenerate Logo &amp; Banner
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-6 pt-0 sm:pt-0 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-9 sm:-mt-11 relative z-10">
+              <div class="flex items-end gap-4 min-w-0">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-studio-bg shrink-0 shadow-2xl border border-white/10">
+                  <img id="dash-avatar-img" alt="Channel AI Logo" class="w-full h-full rounded-full object-cover hidden" />
+                  <div id="dash-avatar-empty" class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-zinc-400 text-2xl font-extrabold font-display">?</div>
+                </div>
+                <div class="min-w-0 pb-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white truncate font-display" id="dash-channel-name">My Channel</h2>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-300 border border-red-500/25" id="dash-channel-format">LONG</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-300" id="dash-channel-lang">Sinhala</span>
+                  </div>
+                  <p class="text-xs text-studio-muted mt-0.5 line-clamp-1" id="dash-channel-handle"></p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 shrink-0 pb-1">
+                <button id="btn-dash-view-brand" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-purple-200 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 transition cursor-pointer">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                  Logo, Banner &amp; Formula
+                </button>
+                <button id="btn-dash-new-video" type="button"
+                  class="gradient-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  New Video
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 pt-3 border-t border-studio-border">
+              <div class="rounded-xl bg-studio-bg/90 border border-studio-border p-3">
+                <span class="text-[11px] text-studio-muted block">Videos in Channel</span>
+                <span class="text-lg font-extrabold text-white" id="stat-total-videos">0</span>
+              </div>
+              <div class="rounded-xl bg-studio-bg/90 border border-studio-border p-3">
+                <span class="text-[11px] text-studio-muted block">Fixed &amp; SEO Ready</span>
+                <span class="text-lg font-extrabold text-emerald-400" id="stat-fixed-videos">0</span>
+              </div>
+              <div class="rounded-xl bg-studio-bg/90 border border-studio-border p-3">
+                <span class="text-[11px] text-studio-muted block">Target Length</span>
+                <span class="text-sm sm:text-base font-bold text-amber-300 truncate block" id="stat-target-len">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Channel Videos Pipeline -->
+        <div id="dash-videos-list-card" class="hidden glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-red-400"></i>
+              Saved Channel Videos
+            </h3>
+            <span class="text-[11px] text-zinc-500">Click to reopen</span>
+          </div>
+          <div id="dash-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Active Video Builder -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 font-display">
+                <i data-lucide="clapperboard" class="w-4 h-4 text-red-400"></i>
+                Active Video Builder
+              </h3>
+              <p class="text-xs text-studio-muted">Video title එකක් type කරන්න, නැත්නම් AI එකෙන් titles ගන්න (optional).</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-studio-bg p-1 border border-studio-border shrink-0">
+              <button type="button" data-vid-format="long" class="vid-fmt-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-red-500/20 text-red-300">Long 16:9</button>
+              <button type="button" data-vid-format="short" class="vid-fmt-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">Short 9:16</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="dash-video-title-input" type="text" placeholder="Enter your video title or topic (or click Suggest Titles)..."
+                class="flex-1 rounded-xl bg-studio-bg border border-studio-border px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
+              <button id="btn-dash-gen-titles" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-orange-200 bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 transition shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Suggest Titles (Optional)</span>
+              </button>
+            </div>
+
+            <div id="dash-titles-loading" class="hidden py-4 flex items-center gap-2.5 text-xs text-zinc-300">
+              <div class="w-4 h-4 rounded-full border-2 border-orange-500/30 border-t-orange-500 spin-slow"></div>
+              <span>Generating clickable video titles...</span>
+            </div>
+
+            <div id="dash-suggested-titles" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-dash-gen-prompt" type="button"
+                class="gradient-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>Generate Long Prompt</span>
+              </button>
+              <button id="btn-dash-gen-formula" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 transition">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span>Video Formula &amp; Length</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="dash-prompt-wrap" class="hidden space-y-2.5 pt-3 border-t border-studio-border">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label for="dash-long-prompt" class="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Long Prompt (Editable)</label>
+              <div class="flex gap-2">
+                <span id="dash-prompt-words" class="text-[11px] text-zinc-500 self-center">0 words</span>
+                <button id="btn-dash-copy-prompt" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-200 transition">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                </button>
+                <button id="btn-dash-dl-prompt" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-elevated hover:bg-zinc-800 border border-studio-border text-zinc-200 transition">
+                  <i data-lucide="download" class="w-3 h-3"></i> .txt
+                </button>
+              </div>
+            </div>
+            <div id="dash-prompt-loading" class="hidden py-8 flex items-center justify-center gap-2.5 text-xs text-zinc-300">
+              <div class="w-5 h-5 rounded-full border-2 border-red-500/30 border-t-red-500 spin-slow"></div>
+              <span>Writing full Long Prompt...</span>
+            </div>
+            <textarea id="dash-long-prompt" rows="10"
+              class="w-full rounded-xl bg-studio-bg border border-studio-border p-4 text-sm text-zinc-100 leading-relaxed focus:outline-none focus:border-red-500 transition resize-y"></textarea>
+          </div>
+
+          <div id="dash-formula-wrap" class="hidden space-y-3 pt-3 border-t border-studio-border">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Video Formula &amp; Approximate Length</h4>
+              <span id="dash-formula-len-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">—</span>
+            </div>
+            <div id="dash-formula-loading" class="hidden py-6 flex items-center justify-center gap-2.5 text-xs text-zinc-300">
+              <div class="w-5 h-5 rounded-full border-2 border-amber-500/30 border-t-amber-500 spin-slow"></div>
+              <span>Calculating video formula &amp; length...</span>
+            </div>
+            <div id="dash-formula-content" class="space-y-3">
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 text-xs sm:text-sm font-semibold text-white" id="dash-formula-summary"></div>
+              <div id="dash-formula-beats" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Video, Check Issues & SEO Kit -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 font-display">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-400"></i>
+              Upload Video, Check Issues &amp; SEO Kit
+            </h3>
+            <p class="text-xs text-studio-muted">Video එක upload කරලා අඩුපාඩු check කරලා <strong class="text-emerald-400">Fixed</strong> click කළාම Title, Description with Hashtags, සහ SEO Tags ලැබෙනවා.</p>
+          </div>
+
+          <div id="upload-dropzone"
+            class="rounded-2xl border-2 border-dashed border-studio-border bg-studio-bg/80 hover:border-zinc-500 transition p-6 text-center cursor-pointer">
+            <input id="video-file-input" type="file" accept="video/*" class="hidden" />
+            <div class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-studio-elevated border border-studio-border flex items-center justify-center mx-auto text-red-400">
+                <i data-lucide="video" class="w-5 h-5"></i>
+              </div>
+              <p class="text-sm font-semibold text-white">Drop finished video here, or click to browse</p>
+              <p class="text-xs text-studio-muted">MP4, MOV, WebM • Previewed locally in your browser</p>
+            </div>
+          </div>
+
+          <div id="video-preview-wrap" class="hidden rounded-2xl bg-studio-bg border border-studio-border overflow-hidden">
+            <div class="p-3 flex items-center justify-between gap-2 border-b border-studio-border">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="file-video" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span class="text-xs sm:text-sm font-semibold text-white truncate" id="video-file-name"></span>
+              </div>
+              <button id="btn-remove-video" type="button" class="text-xs text-zinc-400 hover:text-red-400 transition inline-flex items-center gap-1 shrink-0">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i> Remove
+              </button>
+            </div>
+            <div class="bg-black flex justify-center">
+              <video id="video-player" controls class="w-full max-h-80 object-contain"></video>
+            </div>
+            <div class="p-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs border-t border-studio-border">
+              <div><span class="text-zinc-500 block">Duration</span><span class="font-semibold text-white" id="meta-duration">—</span></div>
+              <div><span class="text-zinc-500 block">Resolution</span><span class="font-semibold text-white" id="meta-resolution">—</span></div>
+              <div><span class="text-zinc-500 block">File Size</span><span class="font-semibold text-white" id="meta-size">—</span></div>
+              <div><span class="text-zinc-500 block">Format Check</span><span class="font-semibold text-emerald-400" id="meta-aspect-check">—</span></div>
+            </div>
+          </div>
+
+          <div class="space-y-3 rounded-xl bg-studio-bg/90 border border-studio-border p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="issues-notes" class="text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-400"></i>
+                Issues / Improvements (අඩුපාඩු)
+              </label>
+              <button id="btn-ai-check-issues" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 transition shrink-0">
+                <i data-lucide="search-check" class="w-3.5 h-3.5"></i> AI Check Issues
+              </button>
+            </div>
+            <textarea id="issues-notes" rows="2" placeholder="Write any issues noticed (e.g. intro too slow, audio low, caption typo)..."
+              class="w-full rounded-xl bg-studio-elevated border border-studio-border px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition resize-y"></textarea>
+            <div id="issues-loading" class="hidden py-2 flex items-center gap-2 text-xs text-zinc-300">
+              <div class="w-4 h-4 rounded-full border-2 border-amber-500/30 border-t-amber-500 spin-slow"></div>
+              <span>Checking video against your formula...</span>
+            </div>
+            <div id="issues-checklist-wrap" class="hidden space-y-2">
+              <div id="issues-checklist" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="btn-mark-fixed" type="button"
+              class="fixed-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white cursor-pointer">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Fixed — Generate Title, Description &amp; SEO Tags</span>
+            </button>
+          </div>
+
+          <div id="seo-card" class="hidden space-y-4 pt-4 border-t border-studio-border fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-bold text-emerald-300 flex items-center gap-2">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+                YouTube Upload Package (Saved in Local DB!)
+              </h4>
+              <div class="flex gap-2">
+                <button id="btn-copy-all-seo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy All
+                </button>
+                <button id="btn-download-seo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-200 bg-studio-elevated hover:bg-zinc-800 border border-studio-border transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> .txt
+                </button>
+              </div>
+            </div>
+
+            <div id="seo-loading" class="hidden py-8 flex flex-col items-center justify-center gap-2.5 text-xs text-zinc-300">
+              <div class="w-8 h-8 rounded-full border-2 border-emerald-500/30 border-t-emerald-500 spin-slow"></div>
+              <span>Generating viral Title, Description with Hashtags &amp; SEO Tags...</span>
+            </div>
+
+            <div id="seo-content" class="space-y-4">
+              <div class="rounded-xl bg-studio-bg border border-studio-border p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Best Title</span>
+                  <button id="btn-copy-title" type="button" class="text-[11px] text-zinc-300 hover:text-white inline-flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy</button>
+                </div>
+                <input id="seo-title-input" type="text" class="w-full rounded-lg bg-studio-elevated border border-studio-border px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+                <div id="seo-alt-titles" class="space-y-1"></div>
+              </div>
+
+              <div class="rounded-xl bg-studio-bg border border-studio-border p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Description with Hashtags</span>
+                  <button id="btn-copy-desc" type="button" class="text-[11px] text-zinc-300 hover:text-white inline-flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy</button>
+                </div>
+                <textarea id="seo-desc-textarea" rows="7" class="w-full rounded-lg bg-studio-elevated border border-studio-border p-3 text-sm text-zinc-100 leading-relaxed focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+              </div>
+
+              <div class="rounded-xl bg-studio-bg border border-studio-border p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">SEO Tags</span>
+                    <span id="seo-tags-char-count" class="text-[10px] px-2 py-0.5 rounded-full bg-studio-elevated text-zinc-400">0 / 500 chars</span>
+                  </div>
+                  <button id="btn-copy-tags" type="button" class="text-[11px] text-zinc-300 hover:text-white inline-flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy Tags</button>
+                </div>
+                <div id="seo-tags-chips" class="flex flex-wrap gap-1.5"></div>
+                <textarea id="seo-tags-textarea" rows="2" class="w-full rounded-lg bg-studio-elevated border border-studio-border p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // LOCAL DATABASE (IndexedDB) — Stores ALL channels, AI logos,
+      // AI banners, formulas, videos, SEO kits & settings persistently!
+      // ================================================================
+      const DB_NAME = 'YTAIStudioDB';
+      const DB_VERSION = 1;
+      let dbPromise = null;
+
+      function openLocalDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          if (!('indexedDB' in window)) {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('channels')) {
+                db.createObjectStore('channels', { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains('meta')) {
+                db.createObjectStore('meta', { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      async function dbPutChannel(ch) {
+        if (!ch || !ch.id) return;
+        ch.updatedAt = Date.now();
+        const db = await openLocalDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('channels', 'readwrite');
+            tx.objectStore('channels').put(ch);
+            tx.oncomplete = () => { flashDbBadge(); resolve(true); };
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+
+      async function dbDeleteChannel(id) {
+        const db = await openLocalDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('channels', 'readwrite');
+            tx.objectStore('channels').delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+
+      async function dbGetAllChannels() {
+        const db = await openLocalDB();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('channels', 'readonly');
+            const req = tx.objectStore('channels').getAll();
+            req.onsuccess = () => {
+              const list = Array.isArray(req.result) ? req.result : [];
+              list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+              resolve(list);
+            };
+            req.onerror = () => resolve([]);
+          } catch (_) { resolve([]); }
+        });
+      }
+
+      async function dbSetMeta(key, value) {
+        const db = await openLocalDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('meta', 'readwrite');
+            tx.objectStore('meta').put({ key, value });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+
+      async function dbGetMeta(key, fallback = null) {
+        const db = await openLocalDB();
+        if (!db) return fallback;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('meta', 'readonly');
+            const req = tx.objectStore('meta').get(key);
+            req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+            req.onerror = () => resolve(fallback);
+          } catch (_) { resolve(fallback); }
+        });
+      }
+
+      function flashDbBadge() {
+        const pill = document.getElementById('db-status-pill');
+        if (!pill) return;
+        pill.innerHTML = '<i data-lucide="check" class="w-2.5 h-2.5"></i> Saved';
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(window.__dbFlashTimer);
+        window.__dbFlashTimer = setTimeout(() => {
+          pill.innerHTML = '<i data-lucide="database" class="w-2.5 h-2.5"></i> Local DB';
+          if (window.lucide) lucide.createIcons();
+        }, 1200);
+      }
+
+      // ================================================================
+      // CONSTANTS & APP STATE (Zero dummy/fake channels!)
+      // ================================================================
+
+      const LANGUAGES = [
+        { id: 'Sinhala', label: 'සිංහල (Sinhala)' },
+        { id: 'Singlish', label: 'Singlish' },
+        { id: 'English', label: 'English' },
+        { id: 'Tamil', label: 'தமிழ் (Tamil)' },
+        { id: 'Hindi', label: 'हिन्दी (Hindi)' },
+        { id: 'Custom', label: 'Custom...' },
+      ];
+
+      const STEP_LABELS = [
+        { num: 1, title: 'Setup' },
+        { num: 2, title: 'Channel Name' },
+        { num: 3, title: 'AI Logo & Banner' },
+        { num: 4, title: 'Dashboard' },
+      ];
+
+      let settings = { mode: 'puter', apiUrl: 'puter://ai.chat', model: 'default', apiKey: '' };
+      let channels = []; // ONLY real user-created channels loaded from IndexedDB!
+      let activeChannel = null; // reference to currently active channel object inside `channels`
+      let activeVideo = null;
+      let currentStep = 0;
+      let maxUnlockedStep = 1;
+
+      // Draft fields during Step 1 & Step 2 before channel is created
+      let draft = {
+        language: 'Sinhala',
+        customLanguage: '',
+        channelDesc: '',
+        videoFormat: 'long',
+        tone: 'Engaging & Viral',
+        extraNotes: '',
+        channelNames: [],
+      };
+
+      let uploadedVideo = {
+        url: null, name: '', size: 0, durationSec: null, durationFormatted: '', width: 0, height: 0, aspectLabel: '',
+      };
+
+      let pendingMode = 'puter';
+      let lastRetryFn = null;
+      let altTurn = 0;
+      let deleteConfirmId = null;
+
+      function createEmptyVideo(format = 'long') {
+        return {
+          id: 'vid_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title: '',
+          format,
+          longPrompt: '',
+          formula: null,
+          issuesNotes: '',
+          issueChecklist: [],
+          seo: null,
+          status: 'draft',
+        };
+      }
+
+      function getActiveLanguage() {
+        const lang = activeChannel ? activeChannel.language : draft.language;
+        const custom = activeChannel ? activeChannel.customLanguage : draft.customLanguage;
+        return lang === 'Custom' ? (custom || 'English').trim() : (lang || 'Sinhala');
+      }
+
+      async function saveActiveChannel() {
+        if (!activeChannel) return;
+        const idx = channels.findIndex((c) => c.id === activeChannel.id);
+        if (idx >= 0) channels[idx] = activeChannel;
+        else channels.unshift(activeChannel);
+        await dbPutChannel(activeChannel);
+        await dbSetMeta('activeChannelId', activeChannel.id);
+      }
+
+      async function saveNavMeta() {
+        await dbSetMeta('currentStep', currentStep);
+        await dbSetMeta('maxUnlockedStep', maxUnlockedStep);
+        await dbSetMeta('draft', draft);
+      }
+
+      // ================================================================
+      // UTILITIES
+      // ================================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+          error: 'bg-red-950/95 border-red-500/50 text-red-100',
+          info: 'bg-zinc-900/95 border-zinc-600/60 text-zinc-100',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl fade-in ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3000);
+      }
+
+      function showError(title, msg, retryFn = null) {
+        lastRetryFn = typeof retryFn === 'function' ? retryFn : null;
+        const retryBtn = document.getElementById('btn-error-retry');
+        retryBtn.classList.toggle('hidden', !lastRetryFn);
+        document.getElementById('error-title').textContent = title || 'AI Request Failed';
+        document.getElementById('error-message').textContent = msg || 'Please try again in a moment.';
+        const banner = document.getElementById('error-banner');
+        banner.classList.remove('hidden');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      function hideError() {
+        document.getElementById('error-banner')?.classList.add('hidden');
+      }
+
+      function copyText(text, successMsg = 'Copied!') {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success'), () => fallbackCopy(text, successMsg));
+        } else { fallbackCopy(text, successMsg); }
+      }
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(successMsg, 'success');
+        } catch (_) { showToast('Copy failed. Select and copy manually.', 'error'); }
+      }
+
+      function downloadTextFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`, 'success');
+      }
+
+      function downloadDataUrl(dataUrl, filename) {
+        if (!dataUrl) { showToast('Generate the image first!', 'error'); return; }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Downloaded ${filename}`, 'success');
+      }
+
+      // Resize/compress image element to a clean Data URL so IndexedDB saves fast & reliably
+      function imageElementToDataUrl(imgEl, targetW, targetH, mime = 'image/jpeg', quality = 0.88) {
+        return new Promise((resolve, reject) => {
+          const process = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              const iw = imgEl.naturalWidth || targetW;
+              const ih = imgEl.naturalHeight || targetH;
+              const scale = Math.max(targetW / iw, targetH / ih);
+              const sw = iw * scale;
+              const sh = ih * scale;
+              ctx.drawImage(imgEl, (targetW - sw) / 2, (targetH - sh) / 2, sw, sh);
+              resolve(canvas.toDataURL(mime, quality));
+            } catch (err) {
+              // If tainted canvas, fall back to raw src if it's already a data URL
+              if (imgEl.src && imgEl.src.startsWith('data:')) resolve(imgEl.src);
+              else reject(err);
+            }
+          };
+          if (imgEl.complete && imgEl.naturalWidth > 0) process();
+          else {
+            imgEl.onload = process;
+            imgEl.onerror = () => reject(new Error('Image failed to decode'));
+          }
+        });
+      }
+
+      function stripThinkTags(text) {
+        return String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      }
+
+      function extractJSON(raw) {
+        const cleaned = stripThinkTags(raw);
+        try { return JSON.parse(cleaned); } catch (_) {}
+        const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1]) {
+          try { return JSON.parse(fenceMatch[1].trim()); } catch (_) {}
+        }
+        const fb = cleaned.indexOf('{'), lb = cleaned.lastIndexOf('}');
+        const fa = cleaned.indexOf('['), la = cleaned.lastIndexOf(']');
+        if (fa !== -1 && (fb === -1 || fa < fb) && la > fa) {
+          try { return JSON.parse(cleaned.slice(fa, la + 1)); } catch (_) {}
+        }
+        if (fb !== -1 && lb > fb) {
+          try { return JSON.parse(cleaned.slice(fb, lb + 1)); } catch (_) {}
+        }
+        return null;
+      }
+
+      // ================================================================
+      // NO SIGN-IN AI ENGINE (Uses Puter.js automatically if signed in; else keyless endpoints with zero login popup!)
+      const KEYLESS_ENDPOINTS = [
+        { name: 'Pollinations AI', url: 'https://text.pollinations.ai/openai', model: 'openai', apiKey: '' },
+        { name: 'Kilo Gateway', url: 'https://ai-gateway.kilo.ai/api/v1/chat/completions', model: 'openrouter/free', apiKey: '' },
+        { name: 'OVHcloud AI', url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', model: 'Olala-v1.0-mini-7A1B', apiKey: '' },
+        { name: 'LLM7', url: 'https://api.llm7.io/v1/chat/completions', model: 'gpt-oss:20b', apiKey: 'unused' },
+      ];
+
+      function isPuterSignedIn() {
+        try {
+          if (typeof window.puter === 'undefined' || !window.puter?.ai) return false;
+          if (typeof window.puter.auth?.isSignedIn === 'function') {
+            return Boolean(window.puter.auth.isSignedIn());
+          }
+          return false;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function getErrMsg(err) {
+        if (!err) return 'Unknown error';
+        if (typeof err === 'string') return err;
+        if (typeof err.message === 'string' && err.message.trim()) return err.message.trim();
+        if (typeof err.error === 'string' && err.error.trim()) return err.error.trim();
+        if (err.error && typeof err.error.message === 'string' && err.error.message.trim()) return err.error.message.trim();
+        try {
+          const str = JSON.stringify(err);
+          if (str && str !== '{}') return str.slice(0, 180);
+        } catch (_) {}
+        return String(err);
+      }
+
+      function extractPuterText(resp) {
+        if (typeof resp === 'string') return resp;
+        if (resp?.message?.content) {
+          if (typeof resp.message.content === 'string') return resp.message.content;
+          if (Array.isArray(resp.message.content)) return resp.message.content.map((p) => p?.text || '').join('');
+        }
+        if (resp?.choices?.[0]?.message?.content) return resp.choices[0].message.content;
+        if (typeof resp?.toString === 'function') {
+          const str = resp.toString();
+          if (str && str !== '[object Object]') return str;
+        }
+        return '';
+      }
+
+      async function callSingleEndpoint(endpoint, messages, timeoutMs = 24000) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (endpoint.apiKey) headers['Authorization'] = 'Bearer ' + endpoint.apiKey;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const resp = await fetch(endpoint.url, {
+            method: 'POST', headers, signal: controller.signal,
+            body: JSON.stringify({ model: endpoint.model, messages, temperature: 0.75, max_tokens: 1500 }),
+          });
+          clearTimeout(timer);
+          if (!resp.ok) {
+            const errText = await resp.text().catch(() => '');
+            throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120) || resp.statusText}`);
+          }
+          const data = await resp.json();
+          const content = stripThinkTags(data?.choices?.[0]?.message?.content ?? data?.choices?.[0]?.text ?? '');
+          if (!content) throw new Error('Empty AI response');
+          return content;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err.name === 'AbortError' ? new Error('Timed out') : new Error(getErrMsg(err));
+        }
+      }
+
+      async function callAI(messages) {
+        hideError();
+        // 1. If already signed in to Puter.js, use it with zero popup
+        if (isPuterSignedIn() && window.puter?.ai?.chat) {
+          try {
+            const resp = await window.puter.ai.chat(messages);
+            const text = stripThinkTags(extractPuterText(resp));
+            if (text) { updateHeaderBadge('Puter.js AI'); return text; }
+          } catch (_) {}
+        }
+        // 2. No sign-in required: try built-in keyless endpoints automatically
+        const errors = [];
+        for (const ep of KEYLESS_ENDPOINTS) {
+          try {
+            const out = await callSingleEndpoint(ep, messages, 24000);
+            updateHeaderBadge(ep.name);
+            return out;
+          } catch (err) {
+            errors.push(`${ep.name}: ${getErrMsg(err)}`);
+          }
+        }
+        throw new Error(`AI servers are temporarily busy. Please wait a few seconds and click Retry Now.`);
+      }
+
+      async function generateImageWithPuter(prompt, targetW, targetH) {
+        // 1. If already signed in to Puter.js, use Puter txt2img silently
+        if (isPuterSignedIn() && window.puter?.ai?.txt2img) {
+          try {
+            const imgEl = await window.puter.ai.txt2img(prompt, false);
+            if (imgEl && imgEl.src) {
+              return await imageElementToDataUrl(imgEl, targetW, targetH, 'image/jpeg', 0.9);
+            }
+          } catch (_) {}
+        }
+        // 2. No sign-in required: generate AI logo via Pollinations Flux directly
+        const seed = Math.floor(Math.random() * 999999);
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${targetW}&height=${targetH}&seed=${seed}&nologo=true&model=flux`;
+        return await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          const timer = setTimeout(() => reject(new Error('Logo generation timed out. Tap Regenerate Logo.')), 32000);
+          img.onload = async () => {
+            clearTimeout(timer);
+            try {
+              resolve(await imageElementToDataUrl(img, targetW, targetH, 'image/jpeg', 0.9));
+            } catch (_) {
+              resolve(url);
+            }
+          };
+          img.onerror = () => { clearTimeout(timer); reject(new Error('Could not load AI logo. Tap Regenerate Logo to retry.')); };
+          img.src = url;
+        });
+      }
+
+      function buildDefaultLogoPrompt(ch) {
+        return `Professional modern YouTube channel logo avatar icon for "${ch.name}", niche: ${ch.channelDesc || 'content creator'}, tone: ${ch.tone || 'bold'}, bold centered vector emblem symbol, vibrant studio lighting, dark obsidian background, crisp high contrast, square 1:1 composition, no messy small text, iconic brand mark`;
+      }
+
+      function buildDefaultBannerPrompt(ch) {
+        return `Wide cinematic YouTube channel banner art background for "${ch.name}", niche: ${ch.channelDesc || 'content creator'}, tone: ${ch.tone || 'modern'}, ultra widescreen 16:9 composition, clean centered focal space, glowing atmospheric studio lights, rich dark gradient aesthetic, 4k digital art, sleek creator vibe, no watermark`;
+      }
+
+      const NEON_LOGO_THEMES = [
+        { name: 'Cyber Pink/Cyan', c1: '#ff2e93', c2: '#a855f7', c3: '#22d3ee', glow: 'rgba(236, 72, 153, 0.85)' },
+        { name: 'Crimson Flame', c1: '#ff1e56', c2: '#ff7b00', c3: '#ffe600', glow: 'rgba(255, 68, 68, 0.85)' },
+        { name: 'Electric Ocean', c1: '#00f5ff', c2: '#3b82f6', c3: '#a855f7', glow: 'rgba(34, 211, 238, 0.85)' },
+        { name: 'Toxic Emerald', c1: '#00ff9d', c2: '#06b6d4', c3: '#bef264', glow: 'rgba(16, 185, 129, 0.85)' },
+        { name: 'Solar Gold', c1: '#fde047', c2: '#f97316', c3: '#ec4899', glow: 'rgba(250, 204, 21, 0.82)' },
+        { name: 'Ultra Violet', c1: '#c084fc', c2: '#6366f1', c3: '#22d3ee', glow: 'rgba(139, 92, 246, 0.88)' },
+      ];
+
+      function buildNeonBlackLogoDataUrl(ch, customName = null, themeIdx = null) {
+        const S = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = S;
+        canvas.height = S;
+        const ctx = canvas.getContext('2d');
+
+        const rawName = String(customName || ch?.name || 'YT STUDIO').trim();
+        let idx = themeIdx;
+        if (idx === null || idx === undefined) {
+          let h = 0;
+          for (let i = 0; i < rawName.length; i++) h = ((h << 5) - h) + rawName.charCodeAt(i);
+          idx = Math.abs(h) % NEON_LOGO_THEMES.length;
+        }
+        const t = NEON_LOGO_THEMES[idx % NEON_LOGO_THEMES.length];
+
+        // 1. Deep Obsidian Black Background with ultra-subtle center neon aura
+        ctx.fillStyle = '#030305';
+        ctx.fillRect(0, 0, S, S);
+
+        const bgGlow = ctx.createRadialGradient(S / 2, S / 2, 10, S / 2, S / 2, S * 0.56);
+        bgGlow.addColorStop(0, 'rgba(255,255,255,0.08)');
+        bgGlow.addColorStop(0.28, t.glow.replace(/0\.\d+\)/, '0.20)'));
+        bgGlow.addColorStop(0.65, 'rgba(3,3,5,0.85)');
+        bgGlow.addColorStop(1, '#020204');
+        ctx.fillStyle = bgGlow;
+        ctx.fillRect(0, 0, S, S);
+
+        // 2. Subtle dark radial tech dots ring
+        ctx.save();
+        for (let i = 0; i < 36; i++) {
+          const ang = (Math.PI * 2 * i) / 36;
+          const rx = S / 2 + Math.cos(ang) * 232;
+          const ry = S / 2 + Math.sin(ang) * 232;
+          ctx.fillStyle = i % 3 === 0 ? t.c3 : 'rgba(255,255,255,0.18)';
+          ctx.beginPath();
+          ctx.arc(rx, ry, i % 3 === 0 ? 2.5 : 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3. Double Glowing Neon Gradient Ring
+        const ringGrad = ctx.createLinearGradient(40, 40, S - 40, S - 40);
+        ringGrad.addColorStop(0, t.c1);
+        ringGrad.addColorStop(0.5, t.c2);
+        ringGrad.addColorStop(1, t.c3);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(S / 2, S / 2, 206, 0, Math.PI * 2);
+        ctx.strokeStyle = ringGrad;
+        ctx.lineWidth = 10;
+        ctx.shadowColor = t.glow;
+        ctx.shadowBlur = 34;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(S / 2, S / 2, 186, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Smart word wrapping for Channel Name (neon gradient typography!)
+        const upper = rawName.toUpperCase();
+        const words = upper.split(/\s+/).filter(Boolean);
+        let lines = [];
+        if (upper.length <= 8 || words.length === 1) {
+          lines = [upper];
+        } else if (words.length === 2) {
+          lines = [words[0], words[1]];
+        } else {
+          const mid = Math.ceil(words.length / 2);
+          lines = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+        }
+
+        // Compute best font size so text fits comfortably inside the glowing ring
+        const maxLineLen = Math.max(...lines.map((l) => l.length));
+        let fontSize = lines.length === 1
+          ? (maxLineLen <= 3 ? 132 : maxLineLen <= 5 ? 92 : maxLineLen <= 8 ? 64 : 46)
+          : (maxLineLen <= 6 ? 68 : maxLineLen <= 10 ? 50 : 38);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 ${fontSize}px Syne, Inter, Noto Sans Sinhala, sans-serif`;
+
+        const textGrad = ctx.createLinearGradient(80, S * 0.3, S - 80, S * 0.7);
+        textGrad.addColorStop(0, t.c1);
+        textGrad.addColorStop(0.5, t.c2);
+        textGrad.addColorStop(1, t.c3);
+
+        const lineHeight = fontSize * 1.12;
+        const startY = S / 2 - ((lines.length - 1) * lineHeight) / 2 - (lines.length === 1 ? 6 : 8);
+
+        lines.forEach((line, i) => {
+          const y = startY + i * lineHeight;
+          // Outer neon bloom pass
+          ctx.save();
+          ctx.shadowColor = t.c1;
+          ctx.shadowBlur = 32;
+          ctx.fillStyle = textGrad;
+          ctx.fillText(line, S / 2, y);
+          ctx.restore();
+
+          // Secondary cyan/accent bloom pass
+          ctx.save();
+          ctx.shadowColor = t.c3;
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = textGrad;
+          ctx.fillText(line, S / 2, y);
+          ctx.restore();
+
+          // Crisp gradient core + subtle white inner sheen
+          ctx.fillStyle = textGrad;
+          ctx.fillText(line, S / 2, y);
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeText(line, S / 2, y);
+        });
+        ctx.restore();
+
+        // 5. Sleek glowing neon underline bar
+        ctx.save();
+        const barW = 110, barH = 5;
+        const barY = startY + (lines.length - 1) * lineHeight + fontSize * 0.68;
+        ctx.fillStyle = ringGrad;
+        ctx.shadowColor = t.glow;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect((S - barW) / 2, barY, barW, barH, 3) : ctx.rect((S - barW) / 2, barY, barW, barH);
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Small sharp subtitle below underline
+        const sub = ch?.videoFormat === 'short' ? 'SHORTS' : 'OFFICIAL';
+        ctx.save();
+        ctx.font = '800 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.letterSpacing = '4px';
+        ctx.fillText(sub.split('').join(' '), S / 2, barY + 26);
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      async function generateChannelLogoAI(customName = null, nextTheme = false) {
+        if (!activeChannel) return;
+        const inputEl = document.getElementById('logo-prompt-input');
+        const text = (customName !== null ? customName : (inputEl ? inputEl.value.trim() : '')) || activeChannel.name;
+        if (nextTheme) {
+          activeChannel.logoThemeIdx = ((activeChannel.logoThemeIdx || 0) + 1) % NEON_LOGO_THEMES.length;
+        } else if (typeof activeChannel.logoThemeIdx !== 'number') {
+          let h = 0;
+          for (let i = 0; i < text.length; i++) h = ((h << 5) - h) + text.charCodeAt(i);
+          activeChannel.logoThemeIdx = Math.abs(h) % NEON_LOGO_THEMES.length;
+        }
+        activeChannel.logoPrompt = text;
+        if (inputEl) inputEl.value = text;
+
+        const dataUrl = buildNeonBlackLogoDataUrl(activeChannel, text, activeChannel.logoThemeIdx);
+        activeChannel.logoDataUrl = dataUrl;
+        await saveActiveChannel();
+        renderBrandStudioImages();
+        renderDashboard();
+        renderStartPage();
+        showToast('Neon Black Logo auto-created & saved to Local DB!', 'success');
+        return true;
+      }
+
+      const BANNER_GRADIENTS = [
+        ['#1e0a0a', '#dc2626', '#f97316', '#fde047'],
+        ['#170d33', '#7c3aed', '#ec4899', '#67e8f9'],
+        ['#062333', '#0284c7', '#06b6d4', '#a5f3fc'],
+        ['#042419', '#059669', '#10b981', '#fef08a'],
+        ['#1c1108', '#d97706', '#ef4444', '#fde68a'],
+        ['#0f172a', '#4f46e5', '#a855f7', '#f472b6'],
+      ];
+
+      function buildGradientBannerDataUrl(ch, customTitle = null, paletteIdx = null) {
+        const W = 1280, H = 720;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const name = String(customTitle || ch?.name || 'MY CHANNEL').trim();
+        const tagline = String(ch?.tagline || ch?.handle || 'YOUTUBE CHANNEL').trim();
+        let idx = paletteIdx;
+        if (idx === null || idx === undefined) {
+          let h = 0;
+          for (let i = 0; i < name.length; i++) h = ((h << 5) - h) + name.charCodeAt(i);
+          idx = Math.abs(h) % BANNER_GRADIENTS.length;
+        }
+        const p = BANNER_GRADIENTS[idx % BANNER_GRADIENTS.length];
+
+        // Diagonal studio gradient
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, p[0]);
+        grad.addColorStop(0.48, p[1]);
+        grad.addColorStop(1, p[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft glowing center orb
+        const glow = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, W * 0.52);
+        glow.addColorStop(0, 'rgba(255,255,255,0.22)');
+        glow.addColorStop(0.55, 'rgba(0,0,0,0.12)');
+        glow.addColorStop(1, 'rgba(0,0,0,0.62)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle creator grid lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.065)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+        // Accent pill badge above title
+        const badgeText = (ch?.videoFormat === 'short' ? 'YOUTUBE SHORTS' : 'YOUTUBE CHANNEL');
+        ctx.save();
+        ctx.font = '800 17px Inter, sans-serif';
+        const bw = ctx.measureText(badgeText).width + 44;
+        const bx = (W - bw) / 2, by = H / 2 - 112;
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, bw, 34, 17) : ctx.rect(bx, by, bw, 34);
+        ctx.fill();
+        ctx.strokeStyle = p[3];
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = p[3];
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, W / 2, by + 18);
+        ctx.restore();
+
+        // Channel Name (bold centered inside YouTube Safe Zone)
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const upper = name.toUpperCase();
+        const fontSize = upper.length > 22 ? 56 : upper.length > 14 ? 72 : 88;
+        ctx.font = `900 ${fontSize}px Syne, Inter, Noto Sans Sinhala, sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(upper, W / 2, H / 2 - 10);
+        ctx.restore();
+
+        // Tagline / Handle
+        if (tagline) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 23px Inter, Noto Sans Sinhala, sans-serif';
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.shadowColor = 'rgba(0,0,0,0.7)';
+          ctx.shadowBlur = 14;
+          ctx.fillText(tagline.slice(0, 56), W / 2, H / 2 + 64);
+          ctx.restore();
+        }
+
+        return canvas.toDataURL('image/png');
+      }
+
+      async function generateChannelBannerAI(customTitle = null, nextPalette = false) {
+        if (!activeChannel) return;
+        const inputEl = document.getElementById('banner-prompt-input');
+        const text = (customTitle !== null ? customTitle : (inputEl ? inputEl.value.trim() : '')) || activeChannel.name;
+        if (nextPalette) {
+          activeChannel.bannerPaletteIdx = ((activeChannel.bannerPaletteIdx || 0) + 1) % BANNER_GRADIENTS.length;
+        } else if (typeof activeChannel.bannerPaletteIdx !== 'number') {
+          let h = 0;
+          for (let i = 0; i < text.length; i++) h = ((h << 5) - h) + text.charCodeAt(i);
+          activeChannel.bannerPaletteIdx = Math.abs(h) % BANNER_GRADIENTS.length;
+        }
+        activeChannel.bannerPrompt = text;
+        if (inputEl) inputEl.value = text;
+
+        const dataUrl = buildGradientBannerDataUrl(activeChannel, text, activeChannel.bannerPaletteIdx);
+        activeChannel.bannerDataUrl = dataUrl;
+        await saveActiveChannel();
+        renderBrandStudioImages();
+        renderDashboard();
+        renderStartPage();
+        showToast('Gradient Banner auto-created & saved to Local DB!', 'success');
+        return true;
+      }
+
+      // Automatically runs both Logo & Banner generation via Puter.js AI!
+      async function autoGenerateBrandAssetsWithPuter() {
+        if (!activeChannel) return;
+        await generateChannelLogoAI(activeChannel.name, false);
+        await generateChannelBannerAI(activeChannel.name, false);
+        showToast('Neon Logo & Gradient Banner saved to Local DB!', 'success');
+      }
+
+      // ================================================================
+      // UI RENDERING
+      // ================================================================
+      function updateHeaderBadge(activeName = '') {
+        const badge = document.getElementById('header-model-badge');
+        const label = activeName ? `${activeName} • Local DB Auto-Save` : 'No Sign-In AI • Local DB';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot inline-block"></span><span>${escapeHtml(label)}</span>`;
+      }
+
+      function renderStepper() {
+        const nav = document.getElementById('stepper-nav');
+        if (currentStep === 0) { nav.classList.add('hidden'); return; }
+        nav.classList.remove('hidden');
+        const list = document.getElementById('stepper-list');
+        list.innerHTML = STEP_LABELS.map((step) => {
+          const isCurrent = currentStep === step.num;
+          const isUnlocked = step.num <= maxUnlockedStep;
+          const isDone = step.num < currentStep;
+          let cls = 'border-transparent text-zinc-500 bg-transparent cursor-not-allowed opacity-60';
+          if (isCurrent) cls = 'border-red-500/60 bg-red-500/15 text-white cursor-pointer';
+          else if (isUnlocked) cls = 'border-studio-border bg-studio-elevated/60 text-zinc-200 hover:bg-zinc-800 cursor-pointer';
+          return `
+            <li>
+              <button type="button" data-goto-step="${step.num}" ${isUnlocked ? '' : 'disabled'}
+                class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition ${cls}">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                  isCurrent ? 'bg-red-500 text-white' : isDone ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-800 text-zinc-400'
+                }">${isDone && !isCurrent ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : step.num}</span>
+                <span class="text-xs font-semibold truncate">${step.title}</span>
+              </button>
+            </li>`;
+        }).join('');
+        list.querySelectorAll('[data-goto-step]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = Number(btn.getAttribute('data-goto-step'));
+            if (target <= maxUnlockedStep) goToStep(target);
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function goToStep(stepNum) {
+        currentStep = stepNum;
+        if (stepNum > maxUnlockedStep) maxUnlockedStep = stepNum;
+        saveNavMeta();
+        document.querySelectorAll('.step-panel').forEach((el) => el.classList.add('hidden'));
+        const panel = document.getElementById(`step-${stepNum}`);
+        if (panel) panel.classList.remove('hidden');
+        if (stepNum === 0) renderStartPage();
+        if (stepNum === 3) renderBrandStudio();
+        if (stepNum === 4) renderDashboard();
+        renderStepper();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---- START PAGE (Real Saved Channels ONLY — NO Fake Data!) ----
+      function renderStartPage() {
+        const grid = document.getElementById('start-real-channels-grid');
+        const empty = document.getElementById('start-empty-state');
+        const countEl = document.getElementById('start-channels-count');
+        const openDashBtn = document.getElementById('btn-start-open-dash');
+
+        countEl.textContent = `${channels.length} ${channels.length === 1 ? 'channel' : 'channels'} saved`;
+        openDashBtn.classList.toggle('hidden', channels.length === 0);
+
+        if (!channels.length) {
+          empty.classList.remove('hidden');
+          grid.classList.add('hidden');
+          grid.innerHTML = '';
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        empty.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.innerHTML = channels.map((ch) => {
+          const isConfirm = deleteConfirmId === ch.id;
+          const vCount = Array.isArray(ch.videos) ? ch.videos.length : 0;
+          return `
+            <div class="glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col">
+              <div class="relative h-28 w-full bg-zinc-950 overflow-hidden cursor-pointer" data-open-ch="${escapeHtml(ch.id)}">
+                ${ch.bannerDataUrl
+                  ? `<img src="${ch.bannerDataUrl}" alt="${escapeHtml(ch.name)} Banner" class="w-full h-full object-cover" />`
+                  : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-950 text-[11px] text-zinc-500">No banner yet</div>`}
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/70 text-white border border-white/15">${escapeHtml(ch.language || 'Sinhala')}</span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-black/70 text-orange-300 border border-white/15">${escapeHtml(ch.videoFormat || 'long')}</span>
+              </div>
+              <div class="p-4 pt-0 flex-1 flex flex-col justify-between gap-3">
+                <div class="cursor-pointer" data-open-ch="${escapeHtml(ch.id)}">
+                  <div class="flex items-end gap-3 -mt-7 relative z-10 mb-2">
+                    <div class="w-14 h-14 rounded-full p-0.5 bg-studio-bg border border-white/15 shrink-0 overflow-hidden shadow-xl">
+                      ${ch.logoDataUrl
+                        ? `<img src="${ch.logoDataUrl}" alt="${escapeHtml(ch.name)} Logo" class="w-full h-full rounded-full object-cover" />`
+                        : `<div class="w-full h-full rounded-full bg-zinc-800 flex items-center justify-center text-white font-bold text-sm">${escapeHtml((ch.name || 'Y')[0].toUpperCase())}</div>`}
+                    </div>
+                    <div class="min-w-0 pb-0.5">
+                      <h4 class="text-sm font-extrabold text-white truncate">${escapeHtml(ch.name)}</h4>
+                      <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(ch.handle || '')}</p>
+                    </div>
+                  </div>
+                  <p class="text-xs text-zinc-300 line-clamp-2 leading-relaxed">${escapeHtml(ch.tagline || ch.channelDesc || '')}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px]">
+                  <span class="text-zinc-400">${vCount} ${vCount === 1 ? 'video' : 'videos'}</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-del-ch="${escapeHtml(ch.id)}"
+                      class="px-2 py-1 rounded-md text-[10px] font-semibold transition cursor-pointer ${isConfirm ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-red-400'}">
+                      ${isConfirm ? 'Confirm Delete?' : 'Delete'}
+                    </button>
+                    <button type="button" data-open-ch="${escapeHtml(ch.id)}"
+                      class="px-2.5 py-1 rounded-md bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 font-semibold cursor-pointer">
+                      Open →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-ch]').forEach((el) => {
+          el.addEventListener('click', async () => {
+            const id = el.getAttribute('data-open-ch');
+            const found = channels.find((c) => c.id === id);
+            if (!found) return;
+            activeChannel = found;
+            activeVideo = (found.videos && found.videos[0]) ? found.videos[0] : createEmptyVideo(found.videoFormat);
+            maxUnlockedStep = 4;
+            await dbSetMeta('activeChannelId', found.id);
+            goToStep(4);
+          });
+        });
+
+        grid.querySelectorAll('[data-del-ch]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-del-ch');
+            if (deleteConfirmId !== id) {
+              deleteConfirmId = id;
+              renderStartPage();
+              setTimeout(() => { if (deleteConfirmId === id) { deleteConfirmId = null; renderStartPage(); } }, 4000);
+              return;
+            }
+            deleteConfirmId = null;
+            await dbDeleteChannel(id);
+            channels = channels.filter((c) => c.id !== id);
+            if (activeChannel && activeChannel.id === id) {
+              activeChannel = channels[0] || null;
+              activeVideo = activeChannel?.videos?.[0] || null;
+              await dbSetMeta('activeChannelId', activeChannel ? activeChannel.id : null);
+            }
+            renderStartPage();
+            showToast('Channel deleted from Local DB.', 'info');
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---- Step 1 UI ----
+      function renderLanguageOptions() {
+        const container = document.getElementById('language-options');
+        container.innerHTML = LANGUAGES.map((lang) => `
+          <button type="button" data-lang="${lang.id}"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              draft.language === lang.id
+                ? 'border-red-500 bg-red-500/15 text-white'
+                : 'border-studio-border bg-studio-bg text-zinc-300 hover:border-zinc-500 hover:text-white'
+            }">${lang.label}</button>`).join('');
+        container.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            draft.language = btn.getAttribute('data-lang');
+            saveNavMeta();
+            renderLanguageOptions();
+          });
+        });
+        document.getElementById('custom-lang-wrap').classList.toggle('hidden', draft.language !== 'Custom');
+      }
+
+      function renderFormatCards() {
+        document.querySelectorAll('.format-card').forEach((card) => {
+          const active = draft.videoFormat === card.getAttribute('data-format');
+          card.classList.toggle('border-red-500', active);
+          card.classList.toggle('bg-red-500/10', active);
+          card.classList.toggle('border-studio-border', !active);
+          card.classList.toggle('bg-studio-bg', !active);
+        });
+      }
+
+      function syncStep1Inputs() {
+        document.getElementById('custom-language-input').value = draft.customLanguage || '';
+        document.getElementById('channel-desc').value = draft.channelDesc || '';
+        document.getElementById('tone-select').value = draft.tone || 'Engaging & Viral';
+        document.getElementById('extra-notes').value = draft.extraNotes || '';
+        renderLanguageOptions();
+        renderFormatCards();
+      }
+
+      // ---- Step 2: Generate Channel Names ----
+      function renderChannelNames() {
+        const grid = document.getElementById('channel-names-grid');
+        grid.innerHTML = (draft.channelNames || []).map((ch, idx) => `
+          <button type="button" data-ch-idx="${idx}"
+            class="group text-left rounded-xl p-4 border border-studio-border bg-studio-bg hover:border-purple-500/60 hover:bg-studio-elevated transition flex flex-col justify-between gap-2.5 cursor-pointer">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">${escapeHtml(ch.style || 'Brandable')}</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-500 group-hover:text-purple-400 transition shrink-0"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${escapeHtml(ch.name)}</h3>
+              ${ch.handle ? `<p class="text-[11px] text-red-400 font-medium">${escapeHtml(ch.handle)}</p>` : ''}
+              ${ch.tagline ? `<p class="text-xs text-studio-muted leading-relaxed">${escapeHtml(ch.tagline)}</p>` : ''}
+            </div>
+            <div class="text-[11px] font-semibold text-purple-300 group-hover:text-purple-200 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Select &amp; Auto-Create Logo + Banner</span>
+            </div>
+          </button>`).join('');
+
+        grid.querySelectorAll('[data-ch-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ch = draft.channelNames[Number(btn.getAttribute('data-ch-idx'))];
+            if (ch) createNewChannelAndAutoBrand(ch);
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function generateChannelNames() {
+        const desc = document.getElementById('channel-desc').value.trim();
+        if (!desc) { showToast('Please describe your YouTube channel first!', 'error'); document.getElementById('channel-desc').focus(); return; }
+        draft.channelDesc = desc;
+        draft.customLanguage = document.getElementById('custom-language-input').value.trim();
+        draft.tone = document.getElementById('tone-select').value;
+        draft.extraNotes = document.getElementById('extra-notes').value.trim();
+        await saveNavMeta();
+
+        const lang = draft.language === 'Custom' ? (draft.customLanguage || 'English') : draft.language;
+        maxUnlockedStep = Math.max(maxUnlockedStep, 2);
+        goToStep(2);
+        const loading = document.getElementById('channel-names-loading');
+        const grid = document.getElementById('channel-names-grid');
+        document.getElementById('channel-names-loading-sub').textContent = `${lang} • ${draft.videoFormat === 'short' ? 'Shorts' : 'Long Videos'}`;
+        loading.classList.remove('hidden'); grid.classList.add('hidden');
+
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'You are a YouTube branding expert. Return ONLY a valid JSON array with no extra text.' },
+            { role: 'user', content: `Generate 8 catchy YouTube CHANNEL NAMES.\nLanguage: ${lang}\nConcept: ${draft.channelDesc}\nFormat: ${draft.videoFormat === 'short' ? 'Shorts' : 'Long Videos'}\nTone: ${draft.tone}\nRespond ONLY as JSON array of 8 objects: [{"name":"...","handle":"@...","tagline":"...","style":"..."}]` },
+          ], { temperature: 0.85, maxTokens: 1200 });
+          const parsed = extractJSON(raw);
+          let names = Array.isArray(parsed)
+            ? parsed.map((item) => typeof item === 'string'
+              ? { name: item.trim(), handle: '', tagline: '', style: 'Brandable' }
+              : { name: String(item.name || item.title || '').trim(), handle: String(item.handle || '').trim(), tagline: String(item.tagline || '').trim(), style: String(item.style || 'Brandable').trim() }
+            ).filter((c) => c.name)
+            : raw.split('\n').map((l) => l.replace(/^\s*(?:\d+[\.\)]|[-*•])\s*/, '').replace(/\*\*/g, '').trim()).filter((l) => l.length > 2 && l.length < 60).slice(0, 8).map((name) => ({ name, handle: '', tagline: '', style: 'Idea' }));
+          if (!names.length) throw new Error('Could not parse channel names.');
+          draft.channelNames = names;
+          await saveNavMeta();
+          renderChannelNames();
+          showToast(`Generated ${names.length} channel names!`, 'success');
+        } catch (err) {
+          showError('Could not generate channel names', getErrMsg(err), generateChannelNames);
+        } finally {
+          loading.classList.add('hidden'); grid.classList.remove('hidden');
+        }
+      }
+
+      // Create real channel record in IndexedDB & AUTOMATICALLY generate Logo + Banner with Puter.js AI!
+      async function createNewChannelAndAutoBrand(chMeta) {
+        const newCh = {
+          id: 'ch_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: chMeta.name,
+          handle: chMeta.handle || '@' + chMeta.name.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          tagline: chMeta.tagline || '',
+          language: draft.language,
+          customLanguage: draft.customLanguage,
+          channelDesc: draft.channelDesc || document.getElementById('channel-desc').value.trim(),
+          videoFormat: draft.videoFormat,
+          tone: draft.tone,
+          extraNotes: draft.extraNotes,
+          logoPrompt: '',
+          bannerPrompt: '',
+          logoDataUrl: '',
+          bannerDataUrl: '',
+          secretFormula: null,
+          suggestedTitles: [],
+          videos: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        newCh.logoPrompt = newCh.name;
+        newCh.bannerPrompt = newCh.name;
+
+        activeChannel = newCh;
+        activeVideo = createEmptyVideo(newCh.videoFormat);
+        maxUnlockedStep = 4;
+        await saveActiveChannel();
+        goToStep(3);
+        // Trigger AUTOMATIC Puter.js AI Logo + Banner creation!
+        autoGenerateBrandAssetsWithPuter();
+      }
+
+      // ---- Step 3: Brand Studio Rendering ----
+      function renderBrandStudioImages() {
+        if (!activeChannel) return;
+        const lImg = document.getElementById('brand-logo-img');
+        const lEmpty = document.getElementById('brand-logo-empty');
+        const lBadge = document.getElementById('logo-db-badge');
+        if (activeChannel.logoDataUrl) {
+          lImg.src = activeChannel.logoDataUrl;
+          lImg.classList.remove('hidden');
+          lEmpty.classList.add('hidden');
+          lBadge.textContent = 'Saved in DB ✓';
+          lBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        } else {
+          lImg.classList.add('hidden');
+          lEmpty.classList.remove('hidden');
+          lBadge.textContent = 'Not generated';
+          lBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
+        }
+
+        const bImg = document.getElementById('brand-banner-img');
+        const bEmpty = document.getElementById('brand-banner-empty');
+        const bBadge = document.getElementById('banner-db-badge');
+        if (activeChannel.bannerDataUrl) {
+          bImg.src = activeChannel.bannerDataUrl;
+          bImg.classList.remove('hidden');
+          bEmpty.classList.add('hidden');
+          bBadge.textContent = 'Saved in DB ✓';
+          bBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        } else {
+          bImg.classList.add('hidden');
+          bEmpty.classList.remove('hidden');
+          bBadge.textContent = 'Not generated';
+          bBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
+        }
+      }
+
+      function renderBrandStudio() {
+        if (!activeChannel) return;
+        document.getElementById('brand-channel-name').textContent = activeChannel.name;
+        document.getElementById('brand-channel-meta').textContent = `${activeChannel.handle || ''} • ${getActiveLanguage()} • ${activeChannel.videoFormat === 'short' ? 'YouTube Shorts' : 'Long Videos'}`;
+        document.getElementById('logo-prompt-input').value = activeChannel.logoPrompt || activeChannel.name;
+        document.getElementById('banner-prompt-input').value = activeChannel.bannerPrompt || activeChannel.name;
+        renderBrandStudioImages();
+        renderSecretFormula();
+      }
+
+      function renderSecretFormula() {
+        const sf = activeChannel?.secretFormula;
+        const card = document.getElementById('secret-formula-card');
+        if (!sf) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        document.getElementById('secret-length').textContent = sf.targetLength || (activeChannel.videoFormat === 'short' ? '45 – 58 sec' : '6 – 10 min');
+        document.getElementById('secret-schedule').textContent = sf.schedule || '2–3 videos / week';
+        document.getElementById('secret-thumbnail').textContent = sf.thumbnailFormula || '';
+        document.getElementById('secret-summary').textContent = sf.summary || '';
+        document.getElementById('secret-pillars').innerHTML = (sf.pillars || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('');
+        document.getElementById('secret-rules').innerHTML = (sf.rules || []).map((r) => `<li>${escapeHtml(r)}</li>`).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function generateSecretFormula() {
+        if (!activeChannel) return;
+        const btn = document.getElementById('btn-generate-secret-formula');
+        btn.disabled = true; btn.classList.add('opacity-70');
+        const card = document.getElementById('secret-formula-card');
+        const loading = document.getElementById('secret-loading');
+        const content = document.getElementById('secret-content');
+        card.classList.remove('hidden'); loading.classList.remove('hidden'); content.classList.add('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        const lang = getActiveLanguage();
+        const isShort = activeChannel.videoFormat === 'short';
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'You are a YouTube growth strategist. Return ONLY valid JSON.' },
+            { role: 'user', content: `Create the SECRET GROWTH FORMULA in ${lang} for:\nChannel: ${activeChannel.name}\nNiche: ${activeChannel.channelDesc}\nFormat: ${isShort ? 'Shorts (<60s)' : 'Long Videos'}\nReturn ONLY JSON: {"targetLength":"...","schedule":"...","thumbnailFormula":"...","summary":"...","pillars":["..."],"rules":["..."]}` },
+          ], { temperature: 0.6, maxTokens: 1100 });
+          const parsed = extractJSON(raw);
+          activeChannel.secretFormula = parsed && (parsed.summary || parsed.pillars)
+            ? {
+                targetLength: String(parsed.targetLength || (isShort ? '45 – 58 sec' : '6 – 10 min')),
+                schedule: String(parsed.schedule || '3 videos / week'),
+                thumbnailFormula: String(parsed.thumbnailFormula || ''),
+                summary: String(parsed.summary || ''),
+                pillars: Array.isArray(parsed.pillars) ? parsed.pillars.map(String) : [],
+                rules: Array.isArray(parsed.rules) ? parsed.rules.map(String) : [],
+              }
+            : { targetLength: isShort ? '45 – 58 sec' : '6 – 10 min', schedule: '2–3 videos / week', thumbnailFormula: 'Bold subject + 3 words', summary: raw.slice(0, 350), pillars: [], rules: [] };
+          await saveActiveChannel();
+          renderSecretFormula();
+          showToast('Secret Formula saved to Local DB!', 'success');
+        } catch (err) {
+          card.classList.add('hidden');
+          showError('Could not generate Secret Formula', getErrMsg(err), generateSecretFormula);
+        } finally {
+          loading.classList.add('hidden'); content.classList.remove('hidden');
+          btn.disabled = false; btn.classList.remove('opacity-70');
+        }
+      }
+
+      // ---- Step 4: DASHBOARD (Real Channels & Real AI Logo/Banner!) ----
+      function renderChannelSwitcher() {
+        const el = document.getElementById('dash-channel-switcher');
+        if (!el) return;
+        if (!channels.length) {
+          el.innerHTML = '<span class="text-xs text-zinc-500 py-1">No channels yet. Click "Create New Channel" to begin.</span>';
+          return;
+        }
+        el.innerHTML = channels.map((ch) => {
+          const isActive = activeChannel && activeChannel.id === ch.id;
+          return `
+            <button type="button" data-switch-ch="${escapeHtml(ch.id)}"
+              class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                isActive ? 'border-red-500 bg-red-500/15 text-white' : 'border-studio-border bg-studio-bg text-zinc-300 hover:border-zinc-500 hover:text-white'
+              }">
+              <div class="w-6 h-6 rounded-full overflow-hidden bg-zinc-800 shrink-0">
+                ${ch.logoDataUrl
+                  ? `<img src="${ch.logoDataUrl}" alt="${escapeHtml(ch.name)}" class="w-full h-full object-cover" />`
+                  : `<span class="w-full h-full flex items-center justify-center text-[10px] font-bold">${escapeHtml((ch.name || 'Y')[0].toUpperCase())}</span>`}
+              </div>
+              <span class="text-xs font-bold whitespace-nowrap">${escapeHtml(ch.name)}</span>
+            </button>`;
+        }).join('');
+        el.querySelectorAll('[data-switch-ch]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-switch-ch');
+            const found = channels.find((c) => c.id === id);
+            if (!found) return;
+            activeChannel = found;
+            activeVideo = (found.videos && found.videos[0]) ? found.videos[0] : createEmptyVideo(found.videoFormat);
+            await dbSetMeta('activeChannelId', found.id);
+            renderDashboard();
+          });
+        });
+      }
+
+      async function saveActiveVideo() {
+        if (!activeChannel || !activeVideo) return;
+        if (!Array.isArray(activeChannel.videos)) activeChannel.videos = [];
+        if (activeVideo.title && activeVideo.title.trim()) {
+          const idx = activeChannel.videos.findIndex((v) => v.id === activeVideo.id);
+          if (idx >= 0) activeChannel.videos[idx] = activeVideo;
+          else activeChannel.videos.unshift(activeVideo);
+        }
+        await saveActiveChannel();
+        renderDashboardVideosList();
+      }
+
+      function renderDashboardVideosList() {
+        const card = document.getElementById('dash-videos-list-card');
+        const grid = document.getElementById('dash-videos-grid');
+        const list = activeChannel?.videos || [];
+        document.getElementById('stat-total-videos').textContent = list.length;
+        document.getElementById('stat-fixed-videos').textContent = list.filter((v) => v.status === 'fixed').length;
+        if (!list.length) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        grid.innerHTML = list.map((v) => {
+          const isActive = activeVideo && activeVideo.id === v.id;
+          return `
+            <button type="button" data-open-vid="${escapeHtml(v.id)}"
+              class="text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                isActive ? 'border-red-500 bg-red-500/10' : 'border-studio-border bg-studio-bg hover:border-zinc-500'
+              }">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  v.status === 'fixed' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
+                }">${v.status === 'fixed' ? 'FIXED • SEO' : 'DRAFT'}</span>
+                <span class="text-[10px] text-zinc-500 uppercase font-semibold">${escapeHtml(v.format || 'long')}</span>
+              </div>
+              <p class="text-xs font-bold text-white line-clamp-2 leading-snug">${escapeHtml(v.title || 'Untitled Video')}</p>
+            </button>`;
+        }).join('');
+        grid.querySelectorAll('[data-open-vid]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = list.find((v) => v.id === btn.getAttribute('data-open-vid'));
+            if (found) {
+              activeVideo = found;
+              renderActiveVideoUI();
+              renderDashboardVideosList();
+              showToast('Loaded video from Local DB!', 'info');
+            }
+          });
+        });
+      }
+
+      function renderVideoFormatButtons() {
+        const fmt = activeVideo?.format || activeChannel?.videoFormat || 'long';
+        document.querySelectorAll('.vid-fmt-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-vid-format') === fmt;
+          btn.className = active
+            ? 'vid-fmt-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-red-500/20 text-red-300'
+            : 'vid-fmt-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white';
+        });
+      }
+
+      function renderSuggestedTitles() {
+        const wrap = document.getElementById('dash-suggested-titles');
+        const list = activeChannel?.suggestedTitles || [];
+        if (!list.length) { wrap.classList.add('hidden'); return; }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = list.map((t, i) => `
+          <button type="button" data-pick-title="${i}"
+            class="text-left p-3 rounded-xl bg-studio-bg hover:bg-studio-elevated border border-studio-border hover:border-orange-500/60 transition cursor-pointer">
+            <div class="text-xs font-bold text-white leading-snug">${escapeHtml(t.title)}</div>
+            ${t.hook ? `<div class="text-[11px] text-studio-muted mt-0.5 line-clamp-2">${escapeHtml(t.hook)}</div>` : ''}
+          </button>`).join('');
+        wrap.querySelectorAll('[data-pick-title]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const item = list[Number(btn.getAttribute('data-pick-title'))];
+            if (item && activeVideo) {
+              activeVideo.title = item.title;
+              document.getElementById('dash-video-title-input').value = item.title;
+              await saveActiveVideo();
+              showToast('Title selected!', 'success');
+            }
+          });
+        });
+      }
+
+      function updateDashPromptWords() {
+        const txt = document.getElementById('dash-long-prompt').value.trim();
+        document.getElementById('dash-prompt-words').textContent = `${txt ? txt.split(/\s+/).length : 0} words`;
+      }
+
+      function renderDashFormula() {
+        const wrap = document.getElementById('dash-formula-wrap');
+        const f = activeVideo?.formula;
+        if (!f) { wrap.classList.add('hidden'); return; }
+        wrap.classList.remove('hidden');
+        document.getElementById('dash-formula-len-pill').textContent = f.approxLength || '—';
+        document.getElementById('dash-formula-summary').textContent = f.formulaSummary || '';
+        document.getElementById('dash-formula-beats').innerHTML = (f.beats || []).map((b, i) => `
+          <div class="rounded-xl bg-studio-bg border border-studio-border p-3 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-red-500/15 text-red-400 text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap justify-between gap-2">
+                <span class="text-xs font-bold text-white">${escapeHtml(b.section || '')}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">${escapeHtml(b.time || '')}</span>
+              </div>
+              <p class="text-xs text-zinc-300 mt-0.5">${escapeHtml(b.description || '')}</p>
+            </div>
+          </div>`).join('');
+      }
+
+      function renderIssueChecklist() {
+        const wrap = document.getElementById('issues-checklist-wrap');
+        const list = document.getElementById('issues-checklist');
+        const items = activeVideo?.issueChecklist || [];
+        if (!items.length) { wrap.classList.add('hidden'); return; }
+        wrap.classList.remove('hidden');
+        list.innerHTML = items.map((item, idx) => `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg bg-studio-elevated border border-studio-border cursor-pointer hover:border-zinc-600 transition">
+            <input type="checkbox" data-issue-idx="${idx}" ${item.done ? 'checked' : ''} class="mt-0.5 rounded border-zinc-600 text-emerald-500 bg-studio-bg" />
+            <span class="text-xs ${item.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">${escapeHtml(item.text)}</span>
+          </label>`).join('');
+        list.querySelectorAll('[data-issue-idx]').forEach((cb) => {
+          cb.addEventListener('change', async () => {
+            const idx = Number(cb.getAttribute('data-issue-idx'));
+            activeVideo.issueChecklist[idx].done = cb.checked;
+            await saveActiveVideo();
+            renderIssueChecklist();
+          });
+        });
+      }
+
+      function updateTagsCharCount() {
+        const len = document.getElementById('seo-tags-textarea').value.length;
+        const el = document.getElementById('seo-tags-char-count');
+        el.textContent = `${len} / 500 chars`;
+        el.className = `text-[10px] px-2 py-0.5 rounded-full ${len > 500 ? 'bg-red-500/20 text-red-300' : 'bg-studio-elevated text-zinc-400'}`;
+      }
+
+      function renderSEO() {
+        const s = activeVideo?.seo;
+        const card = document.getElementById('seo-card');
+        if (!s) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        document.getElementById('seo-title-input').value = s.bestTitle || '';
+        document.getElementById('seo-desc-textarea').value = s.description || '';
+        const altWrap = document.getElementById('seo-alt-titles');
+        altWrap.innerHTML = (s.altTitles || []).length
+          ? '<p class="text-[10px] text-zinc-500">Alternatives (click to switch):</p>' + s.altTitles.map((t, i) => `
+            <button type="button" data-alt-t="${i}" class="w-full text-left px-2.5 py-1 rounded-md text-xs text-zinc-300 hover:text-white bg-studio-elevated/60 hover:bg-zinc-800 border border-studio-border truncate">${escapeHtml(t)}</button>`).join('')
+          : '';
+        altWrap.querySelectorAll('[data-alt-t]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const t = s.altTitles[Number(btn.getAttribute('data-alt-t'))];
+            document.getElementById('seo-title-input').value = t;
+            activeVideo.seo.bestTitle = t;
+            await saveActiveVideo();
+            showToast('Switched title!', 'success');
+          });
+        });
+        const tagsArr = Array.isArray(s.tags) ? s.tags.filter(Boolean) : [];
+        document.getElementById('seo-tags-chips').innerHTML = tagsArr.map((tag) => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">${escapeHtml(tag)}</span>`).join('');
+        document.getElementById('seo-tags-textarea').value = tagsArr.join(', ');
+        updateTagsCharCount();
+      }
+
+      function renderActiveVideoUI() {
+        if (!activeVideo) activeVideo = createEmptyVideo(activeChannel?.videoFormat || 'long');
+        document.getElementById('dash-video-title-input').value = activeVideo.title || '';
+        renderVideoFormatButtons();
+        if (activeVideo.longPrompt) {
+          document.getElementById('dash-prompt-wrap').classList.remove('hidden');
+          document.getElementById('dash-long-prompt').value = activeVideo.longPrompt;
+          updateDashPromptWords();
+        } else {
+          document.getElementById('dash-prompt-wrap').classList.add('hidden');
+          document.getElementById('dash-long-prompt').value = '';
+        }
+        renderDashFormula();
+        document.getElementById('issues-notes').value = activeVideo.issuesNotes || '';
+        renderIssueChecklist();
+        renderSEO();
+      }
+
+      function renderDashboard() {
+        renderChannelSwitcher();
+        const empty = document.getElementById('dash-empty-state');
+        const activeWrap = document.getElementById('dash-active-wrap');
+        if (!activeChannel) {
+          empty.classList.remove('hidden');
+          activeWrap.classList.add('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        activeWrap.classList.remove('hidden');
+
+        document.getElementById('dash-channel-name').textContent = activeChannel.name;
+        document.getElementById('dash-channel-handle').textContent = [activeChannel.handle, activeChannel.tagline].filter(Boolean).join(' • ') || activeChannel.channelDesc || '';
+        document.getElementById('dash-channel-format').textContent = activeChannel.videoFormat === 'short' ? 'SHORTS' : 'LONG 16:9';
+        document.getElementById('dash-channel-lang').textContent = getActiveLanguage();
+        document.getElementById('stat-target-len').textContent = activeChannel.secretFormula?.targetLength || (activeChannel.videoFormat === 'short' ? '45–58 sec' : '6–10 min');
+
+        // REAL Puter.js AI Logo on Dashboard!
+        const avImg = document.getElementById('dash-avatar-img');
+        const avEmpty = document.getElementById('dash-avatar-empty');
+        if (activeChannel.logoDataUrl) {
+          avImg.src = activeChannel.logoDataUrl;
+          avImg.classList.remove('hidden');
+          avEmpty.classList.add('hidden');
+        } else {
+          avEmpty.textContent = (activeChannel.name || 'Y')[0].toUpperCase();
+          avImg.classList.add('hidden');
+          avEmpty.classList.remove('hidden');
+        }
+
+        // REAL Puter.js AI Banner on Dashboard!
+        const bImg = document.getElementById('dash-banner-img');
+        const bEmpty = document.getElementById('dash-banner-empty');
+        if (activeChannel.bannerDataUrl) {
+          bImg.src = activeChannel.bannerDataUrl;
+          bImg.classList.remove('hidden');
+          bEmpty.classList.add('hidden');
+        } else {
+          bImg.classList.add('hidden');
+          bEmpty.classList.remove('hidden');
+        }
+
+        renderSuggestedTitles();
+        renderActiveVideoUI();
+        renderDashboardVideosList();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---- Dashboard AI Actions ----
+      async function dashSuggestTitles() {
+        if (!activeChannel) return;
+        const loading = document.getElementById('dash-titles-loading');
+        const grid = document.getElementById('dash-suggested-titles');
+        loading.classList.remove('hidden'); grid.classList.add('hidden');
+        const lang = getActiveLanguage();
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'Return ONLY a valid JSON array of 6 video title ideas.' },
+            { role: 'user', content: `Suggest 6 viral YouTube video titles in ${lang}.\nChannel: ${activeChannel.name}\nNiche: ${activeChannel.channelDesc}\nFormat: ${activeVideo.format === 'short' ? 'Short' : 'Long'}\nReturn ONLY JSON: [{"title":"...","hook":"..."}]` },
+          ], { temperature: 0.85, maxTokens: 900 });
+          const parsed = extractJSON(raw);
+          activeChannel.suggestedTitles = Array.isArray(parsed)
+            ? parsed.map((x) => typeof x === 'string' ? { title: x, hook: '' } : { title: String(x.title || '').trim(), hook: String(x.hook || '').trim() }).filter((x) => x.title)
+            : [];
+          await saveActiveChannel();
+          renderSuggestedTitles();
+          showToast('Title suggestions saved to Local DB!', 'success');
+        } catch (err) {
+          showError('Could not suggest titles', err.message, dashSuggestTitles);
+        } finally { loading.classList.add('hidden'); }
+      }
+
+      async function dashGeneratePrompt() {
+        if (!activeChannel || !activeVideo) return;
+        const title = document.getElementById('dash-video-title-input').value.trim();
+        if (!title) { showToast('Enter a video title first!', 'error'); document.getElementById('dash-video-title-input').focus(); return; }
+        activeVideo.title = title;
+        await saveActiveVideo();
+
+        const wrap = document.getElementById('dash-prompt-wrap');
+        const loading = document.getElementById('dash-prompt-loading');
+        const ta = document.getElementById('dash-long-prompt');
+        wrap.classList.remove('hidden'); loading.classList.remove('hidden'); ta.classList.add('hidden');
+        const lang = getActiveLanguage();
+        try {
+          const text = await callAI([
+            { role: 'system', content: `You are an expert YouTube scriptwriter and AI video prompt engineer. Respond in ${lang}.` },
+            { role: 'user', content: `Write a detailed, ready-to-use LONG PROMPT in ${lang}.\nChannel: ${activeChannel.name} (${activeChannel.channelDesc})\nFormat: ${activeVideo.format === 'short' ? 'Short (<60s)' : 'Long Video'}\nTitle: ${title}\nInclude Hook, Scene flow, Voiceover/SFX, Ending/CTA, Master AI production prompt.` },
+          ], { temperature: 0.72, maxTokens: 1600 });
+          activeVideo.longPrompt = text;
+          ta.value = text;
+          updateDashPromptWords();
+          await saveActiveVideo();
+          showToast('Long prompt saved to Local DB!', 'success');
+        } catch (err) {
+          showError('Could not generate long prompt', err.message, dashGeneratePrompt);
+        } finally { loading.classList.add('hidden'); ta.classList.remove('hidden'); }
+      }
+
+      async function dashGenerateFormula() {
+        if (!activeChannel || !activeVideo) return;
+        const title = document.getElementById('dash-video-title-input').value.trim();
+        if (!title) { showToast('Enter a video title first!', 'error'); return; }
+        activeVideo.title = title;
+        const wrap = document.getElementById('dash-formula-wrap');
+        const loading = document.getElementById('dash-formula-loading');
+        const content = document.getElementById('dash-formula-content');
+        wrap.classList.remove('hidden'); loading.classList.remove('hidden'); content.classList.add('hidden');
+        const lang = getActiveLanguage();
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'Return ONLY valid JSON.' },
+            { role: 'user', content: `Video Formula & Length in ${lang} for "${title}" (${activeVideo.format}). Return ONLY JSON: {"approxLength":"...","formulaSummary":"...","beats":[{"section":"...","time":"...","description":"..."}]}` },
+          ], { temperature: 0.55, maxTokens: 1000 });
+          const parsed = extractJSON(raw);
+          activeVideo.formula = parsed && (parsed.approxLength || parsed.beats)
+            ? { approxLength: String(parsed.approxLength || ''), formulaSummary: String(parsed.formulaSummary || ''), beats: Array.isArray(parsed.beats) ? parsed.beats : [] }
+            : { approxLength: activeVideo.format === 'short' ? '45–58 sec' : '6–10 min', formulaSummary: raw.slice(0, 300), beats: [] };
+          await saveActiveVideo();
+          renderDashFormula();
+          showToast('Video formula saved!', 'success');
+        } catch (err) {
+          wrap.classList.add('hidden');
+          showError('Could not generate formula', err.message, dashGenerateFormula);
+        } finally { loading.classList.add('hidden'); content.classList.remove('hidden'); }
+      }
+
+      // ---- Video Upload ----
+      function formatBytes(b) {
+        if (!b) return '0 B';
+        const s = ['B', 'KB', 'MB', 'GB'], i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), 3);
+        return (b / Math.pow(1024, i)).toFixed(i > 1 ? 1 : 0) + ' ' + s[i];
+      }
+      function formatDuration(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '—';
+        const t = Math.round(sec), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+      }
+      function handleVideoFile(file) {
+        if (!file || !file.type.startsWith('video/')) { showToast('Select a valid video file.', 'error'); return; }
+        if (uploadedVideo.url) URL.revokeObjectURL(uploadedVideo.url);
+        const url = URL.createObjectURL(file);
+        uploadedVideo = { url, name: file.name, size: file.size, durationSec: null, durationFormatted: 'Reading...', width: 0, height: 0, aspectLabel: '' };
+        const player = document.getElementById('video-player');
+        player.src = url;
+        document.getElementById('video-file-name').textContent = file.name;
+        document.getElementById('meta-size').textContent = formatBytes(file.size);
+        document.getElementById('upload-dropzone').classList.add('hidden');
+        document.getElementById('video-preview-wrap').classList.remove('hidden');
+        player.onloadedmetadata = () => {
+          uploadedVideo.durationSec = player.duration;
+          uploadedVideo.durationFormatted = formatDuration(player.duration);
+          uploadedVideo.width = player.videoWidth;
+          uploadedVideo.height = player.videoHeight;
+          document.getElementById('meta-duration').textContent = uploadedVideo.durationFormatted;
+          document.getElementById('meta-resolution').textContent = `${player.videoWidth}×${player.videoHeight}`;
+          const isVertical = player.videoHeight > player.videoWidth;
+          const expectShort = activeVideo?.format === 'short';
+          const el = document.getElementById('meta-aspect-check');
+          const ok = expectShort ? (isVertical && player.duration <= 61) : !isVertical;
+          el.textContent = expectShort ? (ok ? 'Matches Short ✓' : (!isVertical ? 'Not Vertical!' : 'Over 60s!')) : (ok ? 'Matches Long ✓' : 'Vertical Video!');
+          el.className = `font-semibold ${ok ? 'text-emerald-400' : 'text-amber-400'}`;
+          uploadedVideo.aspectLabel = el.textContent;
+        };
+      }
+      function removeUploadedVideo() {
+        if (uploadedVideo.url) URL.revokeObjectURL(uploadedVideo.url);
+        const player = document.getElementById('video-player');
+        player.pause(); player.removeAttribute('src'); player.load();
+        uploadedVideo = { url: null, name: '', size: 0, durationSec: null, durationFormatted: '', width: 0, height: 0, aspectLabel: '' };
+        document.getElementById('video-file-input').value = '';
+        document.getElementById('video-preview-wrap').classList.add('hidden');
+        document.getElementById('upload-dropzone').classList.remove('hidden');
+      }
+
+      async function checkIssuesWithAI() {
+        if (!activeVideo) return;
+        activeVideo.issuesNotes = document.getElementById('issues-notes').value.trim();
+        await saveActiveVideo();
+        const loading = document.getElementById('issues-loading');
+        loading.classList.remove('hidden');
+        const lang = getActiveLanguage();
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'Return ONLY a JSON array of 4-6 short QA check strings.' },
+            { role: 'user', content: `List 4-6 QA checks in ${lang} for "${activeVideo.title}" (${activeVideo.format}). Notes: ${activeVideo.issuesNotes || 'None'}.` },
+          ], { temperature: 0.5, maxTokens: 600 });
+          const parsed = extractJSON(raw);
+          const items = Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+          activeVideo.issueChecklist = items.map((text) => ({ text, done: false }));
+          await saveActiveVideo();
+          renderIssueChecklist();
+          showToast('Checklist saved!', 'info');
+        } catch (err) {
+          showError('Could not run issue check', err.message, checkIssuesWithAI);
+        } finally { loading.classList.add('hidden'); }
+      }
+
+      async function markFixedAndGenerateSEO() {
+        if (!activeChannel || !activeVideo) return;
+        activeVideo.title = document.getElementById('dash-video-title-input').value.trim() || activeVideo.title || 'YouTube Video';
+        activeVideo.issuesNotes = document.getElementById('issues-notes').value.trim();
+        if (activeVideo.issueChecklist?.length) {
+          activeVideo.issueChecklist = activeVideo.issueChecklist.map((i) => ({ ...i, done: true }));
+          renderIssueChecklist();
+        }
+        const card = document.getElementById('seo-card');
+        const loading = document.getElementById('seo-loading');
+        const content = document.getElementById('seo-content');
+        card.classList.remove('hidden'); loading.classList.remove('hidden'); content.classList.add('hidden');
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const lang = getActiveLanguage();
+        try {
+          const raw = await callAI([
+            { role: 'system', content: 'You are a YouTube SEO expert. Return ONLY valid JSON.' },
+            { role: 'user', content: `Generate YouTube SEO package in ${lang}.\nChannel: ${activeChannel.name}\nFormat: ${activeVideo.format}\nTitle: ${activeVideo.title}\nReturn ONLY JSON: {"bestTitle":"...","altTitles":["..."],"description":"...with 5-8 #hashtags","tags":["tag1","tag2"]}` },
+          ], { temperature: 0.65, maxTokens: 1300 });
+          const parsed = extractJSON(raw);
+          activeVideo.seo = parsed && (parsed.bestTitle || parsed.description)
+            ? {
+                bestTitle: String(parsed.bestTitle || activeVideo.title).trim(),
+                altTitles: Array.isArray(parsed.altTitles) ? parsed.altTitles.map(String) : [],
+                description: String(parsed.description || '').trim(),
+                tags: Array.isArray(parsed.tags) ? parsed.tags.map((t) => String(t).trim()).filter(Boolean) : [],
+              }
+            : { bestTitle: activeVideo.title, altTitles: [], description: raw, tags: [] };
+          activeVideo.status = 'fixed';
+          await saveActiveVideo();
+          renderSEO();
+          showToast('SEO package saved to Local DB!', 'success');
+        } catch (err) {
+          card.classList.add('hidden');
+          showError('Could not generate SEO package', err.message, markFixedAndGenerateSEO);
+        } finally { loading.classList.add('hidden'); content.classList.remove('hidden'); }
+      }
+
+      
+
+      function startNewChannelFlow() {
+        draft = {
+          language: draft.language || 'Sinhala',
+          customLanguage: '',
+          channelDesc: '',
+          videoFormat: 'long',
+          tone: 'Engaging & Viral',
+          extraNotes: '',
+          channelNames: [],
+        };
+        removeUploadedVideo();
+        syncStep1Inputs();
+        hideError();
+        goToStep(1);
+      }
+
+      // ---- Bind Events ----
+      function bindEvents() {
+        document.getElementById('btn-go-home').addEventListener('click', () => goToStep(0));
+        document.getElementById('btn-nav-start').addEventListener('click', () => goToStep(0));
+        document.getElementById('btn-nav-dashboard').addEventListener('click', () => goToStep(4));
+        document.getElementById('btn-new-channel-header').addEventListener('click', startNewChannelFlow);
+        document.getElementById('btn-start-create').addEventListener('click', startNewChannelFlow);
+        document.getElementById('btn-empty-create').addEventListener('click', startNewChannelFlow);
+        document.getElementById('btn-start-open-dash').addEventListener('click', () => goToStep(4));
+        document.getElementById('btn-back-to-start').addEventListener('click', () => goToStep(0));
+        document.getElementById('btn-dash-create-channel').addEventListener('click', startNewChannelFlow);
+        document.getElementById('btn-dash-empty-create').addEventListener('click', startNewChannelFlow);
+
+        // Errors
+        document.getElementById('btn-error-retry').addEventListener('click', () => { const fn = lastRetryFn; hideError(); if (fn) fn(); });
+        document.getElementById('btn-error-dismiss').addEventListener('click', hideError);
+
+        // Step 1
+        document.getElementById('custom-language-input').addEventListener('input', (e) => { draft.customLanguage = e.target.value; saveNavMeta(); });
+        document.querySelectorAll('.sample-chip').forEach((chip) => chip.addEventListener('click', () => {
+          const val = chip.getAttribute('data-sample');
+          document.getElementById('channel-desc').value = val;
+          draft.channelDesc = val; saveNavMeta();
+        }));
+        document.querySelectorAll('.format-card').forEach((card) => card.addEventListener('click', () => {
+          draft.videoFormat = card.getAttribute('data-format'); saveNavMeta(); renderFormatCards();
+        }));
+        document.getElementById('btn-generate-channel-names').addEventListener('click', generateChannelNames);
+
+        // Step 2
+        document.getElementById('btn-regen-channel-names').addEventListener('click', generateChannelNames);
+        document.getElementById('btn-back-to-1').addEventListener('click', () => goToStep(1));
+        document.getElementById('btn-use-custom-channel-name').addEventListener('click', () => {
+          const val = document.getElementById('custom-channel-name-input').value.trim();
+          if (!val) { showToast('Enter a channel name first.', 'error'); return; }
+          createNewChannelAndAutoBrand({ name: val, handle: '@' + val.toLowerCase().replace(/[^a-z0-9]/g, ''), tagline: '', style: 'Custom' });
+        });
+
+        // Step 3: Puter.js AI Logo & Banner
+        document.getElementById('btn-auto-gen-both').addEventListener('click', autoGenerateBrandAssetsWithPuter);
+        document.getElementById('btn-regen-logo-ai').addEventListener('click', () => generateChannelLogoAI(null, true));
+        document.getElementById('btn-regen-banner-ai').addEventListener('click', () => generateChannelBannerAI(null, true));
+        document.getElementById('btn-upload-custom-logo').addEventListener('click', () => {
+          document.getElementById('custom-logo-file-input').click();
+        });
+        document.getElementById('custom-logo-file-input').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !file.type.startsWith('image/')) {
+            showToast('Please select a valid image file (PNG, JPG, WebP, SVG).', 'error');
+            return;
+          }
+          if (!activeChannel) {
+            showToast('Create or select a channel first.', 'error');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = async () => {
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                const scale = Math.max(512 / img.naturalWidth, 512 / img.naturalHeight);
+                const sw = img.naturalWidth * scale;
+                const sh = img.naturalHeight * scale;
+                ctx.drawImage(img, (512 - sw) / 2, (512 - sh) / 2, sw, sh);
+                activeChannel.logoDataUrl = canvas.toDataURL('image/png');
+                await saveActiveChannel();
+                renderBrandStudioImages();
+                renderDashboard();
+                renderStartPage();
+                showToast('Custom logo uploaded & saved to Local DB!', 'success');
+              } catch (_) {
+                activeChannel.logoDataUrl = reader.result;
+                await saveActiveChannel();
+                renderBrandStudioImages();
+                renderDashboard();
+                renderStartPage();
+                showToast('Custom logo saved to Local DB!', 'success');
+              }
+              e.target.value = '';
+            };
+            img.onerror = () => showToast('Could not read that image file.', 'error');
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        document.getElementById('btn-dl-logo-ai').addEventListener('click', () => downloadDataUrl(activeChannel?.logoDataUrl, `${(activeChannel?.name || 'channel').toLowerCase().replace(/\s+/g, '-')}-logo.png`));
+        document.getElementById('btn-dl-banner-ai').addEventListener('click', () => downloadDataUrl(activeChannel?.bannerDataUrl, `${(activeChannel?.name || 'channel').toLowerCase().replace(/\s+/g, '-')}-banner.png`));
+        document.getElementById('toggle-banner-safe').addEventListener('change', (e) => {
+          document.getElementById('banner-safe-overlay').classList.toggle('hidden', !e.target.checked);
+        });
+        document.getElementById('btn-back-to-2').addEventListener('click', () => goToStep(2));
+        document.getElementById('btn-go-dash-now').addEventListener('click', () => goToStep(4));
+        document.getElementById('btn-generate-secret-formula').addEventListener('click', generateSecretFormula);
+        document.getElementById('btn-regen-secret-formula').addEventListener('click', generateSecretFormula);
+        document.getElementById('btn-copy-secret-formula').addEventListener('click', () => {
+          const sf = activeChannel?.secretFormula; if (!sf) return;
+          copyText(`Channel: ${activeChannel.name}\nLength: ${sf.targetLength}\nSchedule: ${sf.schedule}\nThumbnail: ${sf.thumbnailFormula}\nFormula: ${sf.summary}\nPillars: ${(sf.pillars || []).join(' | ')}\nRules: ${(sf.rules || []).join(' | ')}`, 'Secret formula copied!');
+        });
+        document.getElementById('btn-open-dashboard').addEventListener('click', () => goToStep(4));
+
+        // Step 4 Dashboard
+        document.getElementById('btn-dash-view-brand').addEventListener('click', () => goToStep(3));
+        document.getElementById('btn-dash-edit-brand').addEventListener('click', () => goToStep(3));
+        document.getElementById('btn-dash-gen-banner-inline').addEventListener('click', async () => {
+          goToStep(3);
+          await generateChannelBannerAI();
+        });
+        document.getElementById('btn-dash-new-video').addEventListener('click', () => {
+          activeVideo = createEmptyVideo(activeChannel?.videoFormat || 'long');
+          removeUploadedVideo();
+          renderActiveVideoUI();
+          renderDashboardVideosList();
+          showToast('Ready for a new video!', 'info');
+        });
+        document.querySelectorAll('.vid-fmt-btn').forEach((btn) => btn.addEventListener('click', async () => {
+          if (!activeVideo) return;
+          activeVideo.format = btn.getAttribute('data-vid-format');
+          await saveActiveVideo();
+          renderVideoFormatButtons();
+        }));
+        document.getElementById('dash-video-title-input').addEventListener('input', (e) => {
+          if (!activeVideo) return;
+          activeVideo.title = e.target.value;
+          clearTimeout(window.__titleSaveTimer);
+          window.__titleSaveTimer = setTimeout(saveActiveVideo, 500);
+        });
+        document.getElementById('btn-dash-gen-titles').addEventListener('click', dashSuggestTitles);
+        document.getElementById('btn-dash-gen-prompt').addEventListener('click', dashGeneratePrompt);
+        document.getElementById('btn-dash-gen-formula').addEventListener('click', dashGenerateFormula);
+        document.getElementById('dash-long-prompt').addEventListener('input', (e) => {
+          if (!activeVideo) return;
+          activeVideo.longPrompt = e.target.value;
+          updateDashPromptWords();
+          clearTimeout(window.__promptSaveTimer);
+          window.__promptSaveTimer = setTimeout(saveActiveVideo, 600);
+        });
+        document.getElementById('btn-dash-copy-prompt').addEventListener('click', () => copyText(document.getElementById('dash-long-prompt').value, 'Prompt copied!'));
+        document.getElementById('btn-dash-dl-prompt').addEventListener('click', () => downloadTextFile('video-long-prompt.txt', document.getElementById('dash-long-prompt').value));
+
+        // Upload
+        const dz = document.getElementById('upload-dropzone'), fi = document.getElementById('video-file-input');
+        dz.addEventListener('click', () => fi.click());
+        fi.addEventListener('change', (e) => { if (e.target.files?.[0]) handleVideoFile(e.target.files[0]); });
+        ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drop-active'); }));
+        ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drop-active'); }));
+        dz.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.[0]) handleVideoFile(e.dataTransfer.files[0]); });
+        document.getElementById('btn-remove-video').addEventListener('click', removeUploadedVideo);
+
+        // Issues & SEO
+        document.getElementById('issues-notes').addEventListener('input', (e) => {
+          if (!activeVideo) return;
+          activeVideo.issuesNotes = e.target.value;
+          clearTimeout(window.__issuesSaveTimer);
+          window.__issuesSaveTimer = setTimeout(saveActiveVideo, 500);
+        });
+        document.getElementById('btn-ai-check-issues').addEventListener('click', checkIssuesWithAI);
+        document.getElementById('btn-mark-fixed').addEventListener('click', markFixedAndGenerateSEO);
+        document.getElementById('btn-copy-title').addEventListener('click', () => copyText(document.getElementById('seo-title-input').value, 'Title copied!'));
+        document.getElementById('btn-copy-desc').addEventListener('click', () => copyText(document.getElementById('seo-desc-textarea').value, 'Description copied!'));
+        document.getElementById('btn-copy-tags').addEventListener('click', () => copyText(document.getElementById('seo-tags-textarea').value, 'Tags copied!'));
+        document.getElementById('seo-tags-textarea').addEventListener('input', updateTagsCharCount);
+        document.getElementById('btn-copy-all-seo').addEventListener('click', () => {
+          const t = document.getElementById('seo-title-input').value, d = document.getElementById('seo-desc-textarea').value, g = document.getElementById('seo-tags-textarea').value;
+          copyText(`TITLE:\n${t}\n\nDESCRIPTION:\n${d}\n\nSEO TAGS:\n${g}`, 'Full SEO package copied!');
+        });
+        document.getElementById('btn-download-seo').addEventListener('click', () => {
+          const t = document.getElementById('seo-title-input').value, d = document.getElementById('seo-desc-textarea').value, g = document.getElementById('seo-tags-textarea').value;
+          downloadTextFile('yt-seo-package.txt', `TITLE:\n${t}\n\nDESCRIPTION:\n${d}\n\nSEO TAGS:\n${g}\n`);
+        });
+      }
+
+      // ---- Init from IndexedDB Local Database ----
+      async function init() {
+        const savedSettings = await dbGetMeta('settings', null);
+        if (savedSettings) settings = Object.assign(settings, savedSettings);
+        const savedDraft = await dbGetMeta('draft', null);
+        if (savedDraft) draft = Object.assign(draft, savedDraft);
+        channels = await dbGetAllChannels();
+        const savedActiveId = await dbGetMeta('activeChannelId', null);
+        activeChannel = channels.find((c) => c.id === savedActiveId) || channels[0] || null;
+        if (activeChannel) {
+          activeVideo = (activeChannel.videos && activeChannel.videos[0]) ? activeChannel.videos[0] : createEmptyVideo(activeChannel.videoFormat);
+        }
+        const savedStep = await dbGetMeta('currentStep', 0);
+        const savedMax = await dbGetMeta('maxUnlockedStep', channels.length ? 4 : 1);
+        maxUnlockedStep = Math.max(savedMax, channels.length ? 4 : 1);
+
+        updateHeaderBadge();
+        syncStep1Inputs();
+        renderChannelNames();
+        bindEvents();
+        goToStep(savedStep === 3 || savedStep === 4 ? (activeChannel ? savedStep : 0) : savedStep);
+        if (window.lucide) lucide.createIcons();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
+```
